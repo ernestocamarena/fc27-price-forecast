@@ -1,0 +1,13 @@
+# This is a requirements file for project. Packages listed here are installed using pip.
+requests
+beautifulsoup4
+playwright
+tenacity
+pandas
+numpy
+scikit-learn
+lightgbm
+optuna
+shap
+matplotlib
+jupyter
