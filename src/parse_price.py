@@ -22,8 +22,8 @@ def parse_console_price(html, card_id):
     # FUTBIN puts console and PC in separate boxes; console is marked "platform-ps-only"
     box = soup.select_one(f'div.price-box.platform-ps-only[data-id="{card_id}"]')
     if box is None:
-        raise ValueError(f"Console price box not found for card_id {card_id}")
-
+        # No console market for this card (e.g. an untradeable reward version): record no price
+        return {"card_id": card_id, "price": None, "min_price": None, "max_price": None, "recent_prices": []}
     lowest = box.select_one(".lowest-price-1")
     price = coins_to_int(lowest.get_text()) if lowest else None
 

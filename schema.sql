@@ -99,3 +99,23 @@ CREATE TABLE IF NOT EXISTS price_ranges (
 );
 
 CREATE INDEX IF NOT EXISTS idx_snap_date ON price_snapshots(snapshot_date);
+
+
+CREATE TABLE IF NOT EXISTS price_daily (
+    card_id     INTEGER NOT NULL,
+    price_date  TEXT NOT NULL,
+    avg_price   INTEGER NOT NULL,
+    scraped_at  TEXT NOT NULL,
+    PRIMARY KEY (card_id, price_date),
+    FOREIGN KEY (card_id) REFERENCES players(card_id)
+);
+
+CREATE TABLE IF NOT EXISTS price_hourly (
+    card_id     INTEGER NOT NULL,
+    price_hour  TEXT NOT NULL,
+    price       INTEGER NOT NULL,
+    PRIMARY KEY (card_id, price_hour),
+    FOREIGN KEY (card_id) REFERENCES players(card_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_daily_date ON price_daily(price_date);

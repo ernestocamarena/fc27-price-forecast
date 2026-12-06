@@ -47,5 +47,39 @@ def save_player(conn, player, playstyles):
         )
 
 
+def save_prices(conn, snapshot, daily, hourly, snapshot_date, scraped_at):
+    """Save one card's lowest-listing snapshot, price range, daily averages and hourly prices."""
+    card_id = snapshot["card_id"]
+    with conn:
+        conn.execute(
+            "INSERT INTO price_snapshots (card_id, snapshot_date, price, scraped_at) "
+            "VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(card_id, snapshot_date) DO UPDATE SET "
+            "price = excluded.price, scraped_at = excluded.scraped_at",
+            (card_id, snapshot_date, snapshot["price"], scraped_at),
+        )
+        if snapshot["min_price"] is not None and snapshot["max_price"] is not None:
+            conn.execute(
+                "INSERT INTO price_ranges (card_id, effective_date, min_price, max_price) "
+                "VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(card_id, effective_date) DO UPDATE SET "
+                "min_price = excluded.min_price, max_price = excluded.max_price",
+                (card_id, snapshot_date, snapshot["min_price"], snapshot["max_price"]),
+            )
+        conn.executemany(
+            "INSERT INTO price_daily (card_id, price_date, avg_price, scraped_at) "
+            "VALUES (:card_id, :price_date, :avg_price, :scraped_at) "
+            "ON CONFLICT(card_id, price_date) DO UPDATE SET "
+            "avg_price = excluded.avg_price, scraped_at = excluded.scraped_at",
+            [{**row, "scraped_at": scraped_at} for row in daily],
+        )
+        conn.executemany(
+            "INSERT INTO price_hourly (card_id, price_hour, price) "
+            "VALUES (:card_id, :price_hour, :price) "
+            "ON CONFLICT(card_id, price_hour) DO UPDATE SET price = excluded.price",
+            hourly,
+        )
+
+
 if __name__ == "__main__":
     init_db()
