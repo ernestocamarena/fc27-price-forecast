@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 PLAYSTYLE_NAME_FIXES = {
     "Acrobatic": "Acrobatics",
     "Rush Out": "1v1 Close Down",
+    "FootWork": "Footwork",
 }
 
 
