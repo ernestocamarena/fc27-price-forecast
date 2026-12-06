@@ -11,7 +11,7 @@ LOG_FILE = ROOT / "logs" / "nightly.log"
 
 # Folder for a daily copy of the database (e.g. inside your OneDrive or Google Drive folder).
 # Leave as None to skip the backup.
-BACKUP_DIR = None
+BACKUP_DIR = r"G:\My Drive\fc27-backup"
 
 STEPS = [
     ("Add new cards", ["build_players.py"]),
@@ -71,3 +71,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
