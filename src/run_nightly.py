@@ -15,6 +15,7 @@ BACKUP_DIR = r"G:\My Drive\fc27-backup"
 
 STEPS = [
     ("Add new cards", ["build_players.py"]),
+    ("Load events", ["load_events.py"]),
     ("Daily tier prices", ["scrape_prices.py", "--tier", "daily"]),
     ("Weekly slice prices", ["scrape_prices.py", "--tier", "weekly"]),
 ]

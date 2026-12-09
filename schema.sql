@@ -81,13 +81,29 @@ CREATE TABLE IF NOT EXISTS price_snapshots (
 );
 
 CREATE TABLE IF NOT EXISTS events (
-    event_id       INTEGER PRIMARY KEY AUTOINCREMENT,
-    event_date     TEXT NOT NULL,
-    event_type     TEXT NOT NULL,
-    event_name     TEXT,
-    affects_league TEXT,
-    affects_nation TEXT,
-    min_rating     INTEGER
+    event_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    event_date      TEXT NOT NULL,
+    event_time_utc  TEXT,
+    event_type      TEXT NOT NULL,
+    event_name      TEXT NOT NULL,
+    promo_key       TEXT,
+    status          TEXT NOT NULL DEFAULT 'released'
+                    CHECK (status IN ('released', 'projected')),
+    card_count      INTEGER,
+    announced_date  TEXT,
+    source          TEXT NOT NULL,
+    affects_league  TEXT,
+    affects_nation  TEXT,
+    min_rating      INTEGER,
+    UNIQUE (event_date, event_type, event_name)
+);
+
+CREATE TABLE IF NOT EXISTS promo_effects (
+    promo_key   TEXT NOT NULL,
+    card_group  TEXT NOT NULL,
+    day_offset  INTEGER NOT NULL,
+    effect_pct  REAL NOT NULL,
+    PRIMARY KEY (promo_key, card_group, day_offset)
 );
 
 CREATE TABLE IF NOT EXISTS price_ranges (
