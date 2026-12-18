@@ -6,3 +6,4 @@ data/raw/
 models/*.pkl
 logs/
 .ipynb_checkpoints/
+CLAUDE.md
