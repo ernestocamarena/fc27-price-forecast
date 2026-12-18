@@ -1,0 +1,270 @@
+,coef
+num__pace_out,-0.0046749600409403905
+num__pace_gk,0.07580143645721651
+num__shooting_out,0.013596513120164517
+num__shooting_gk,0.026616892570027428
+num__passing_out,-0.01472459749302138
+num__passing_gk,0.004775753586745204
+num__dribbling_out,-0.0004614025589846191
+num__dribbling_gk,-0.05959296969577338
+num__defending_out,0.006150819949270287
+num__defending_gk,0.0006484889499346688
+num__physical_out,0.018189490765009766
+num__physical_gk,0.012290032188158011
+num__skill_moves,0.03545368101681671
+num__weak_foot,0.009752868469254423
+num__card_age_days,0.011291109519450811
+num__n_playstyles,-0.39856759869648917
+num__n_playstyles_plus,-0.010303383909366635
+num__stats_missing,0.03948354188764072
+num__is_gk,-0.029250493480755396
+num__ps_1v1_close_down,0.03267963709394347
+num__ps_acrobatics,0.008901290821769626
+num__ps_aerial_fortress,0.06327420923658454
+num__ps_anticipate,0.06906626239090204
+num__ps_block,0.0355033519993744
+num__ps_bruiser,0.06204572452126661
+num__ps_chip_shot,0.023067464351604828
+num__ps_cross_claimer,0.026232136080631924
+num__ps_dead_ball,0.04283485078916885
+num__ps_deflector,0.020485981140785196
+num__ps_enforcer,0.03576187152784351
+num__ps_far_reach,0.009998575509494059
+num__ps_far_throw,0.021110677022555036
+num__ps_finesse_shot,0.06664819383202941
+num__ps_first_touch,0.03883004382273844
+num__ps_footwork,0.030311125533333413
+num__ps_gamechanger,0.05560811442988814
+num__ps_incisive_pass,0.043122057001133585
+num__ps_intercept,0.06481249162493607
+num__ps_inventive,0.0334806231371464
+num__ps_jockey,0.049484270144630776
+num__ps_long_ball_pass,0.04330881515349793
+num__ps_long_throw,0.03427684977024477
+num__ps_low_driven_shot,0.05920415951729201
+num__ps_pinged_pass,0.05704826046114608
+num__ps_power_shot,0.050167766803219015
+num__ps_precision_header,0.025725526962836268
+num__ps_press_proven,0.03731017039739834
+num__ps_quick_step,0.09097341003063879
+num__ps_rapid,0.07038124065849548
+num__ps_relentless,0.04227417645366983
+num__ps_slide_tackle,0.050022896209395575
+num__ps_technical,0.07879756304582063
+num__ps_tiki_taka,0.04179686776219593
+num__ps_trickster,0.041150946972736385
+num__ps_whipped_pass,0.034063002160130175
+cat__rating_48,2.588129114383644
+cat__rating_49,2.5103117915974504
+cat__rating_50,2.424614448730921
+cat__rating_51,2.425027800783271
+cat__rating_52,2.4020930062562624
+cat__rating_53,2.4840691358217435
+cat__rating_54,2.533279098833166
+cat__rating_55,2.452185743464683
+cat__rating_56,2.4554817127716944
+cat__rating_57,2.4604268191506824
+cat__rating_58,2.4234703482658952
+cat__rating_59,2.4161104199684758
+cat__rating_60,2.452054397109697
+cat__rating_61,2.3877054024653335
+cat__rating_62,2.402259978957748
+cat__rating_63,2.371801593832249
+cat__rating_64,2.4420388690154473
+cat__rating_65,-1.9579965070889676
+cat__rating_66,-1.9782809005207906
+cat__rating_67,-1.976461631142781
+cat__rating_68,-2.0001339972718184
+cat__rating_69,-2.002933128888799
+cat__rating_70,-2.1103419902292986
+cat__rating_71,-2.1808587713462555
+cat__rating_72,-2.1731377960908826
+cat__rating_73,-2.15554807991821
+cat__rating_74,-2.0941248504317884
+cat__rating_75,-2.316601562844427
+cat__rating_76,-2.396499472388244
+cat__rating_77,-2.472379484467338
+cat__rating_78,-2.4987773875745387
+cat__rating_79,-2.5288057561396817
+cat__rating_80,-2.214191982663362
+cat__rating_81,-2.4537911919574427
+cat__rating_82,-2.2914680822617184
+cat__rating_83,-2.2481719107537903
+cat__rating_84,-2.1479779455640227
+cat__rating_85,-1.696282868007156
+cat__rating_86,-1.4161032100205502
+cat__rating_87,-0.8524917391241725
+cat__rating_88,-0.2330866676608176
+cat__rating_89,0.3569967708803099
+cat__rating_90,0.8746639600250835
+cat__rating_91,1.4799608709960401
+cat__rating_92,1.4007157517593272
+cat__rating_infrequent_sklearn,2.65304989444307
+cat__position_CAM,-0.026878913500838035
+cat__position_CB,0.024703823906705728
+cat__position_CDM,0.013747754196778289
+cat__position_CM,-0.00577861534318162
+cat__position_GK,-0.008942460830526713
+cat__position_LB,0.013202480511219014
+cat__position_LM,-0.056247345438147626
+cat__position_LW,0.006049857226548001
+cat__position_RB,0.02135058899468485
+cat__position_RM,-0.01965145232101617
+cat__position_RW,0.017789838731195863
+cat__position_ST,0.02065446556072793
+cat__card_type_Base Hero,-1.1731833730192354
+cat__card_type_Base Icon,0.2683844149374481
+cat__card_type_Bronze Non Rare,-4.718163093562962
+cat__card_type_Champion Icon,0.836056045002123
+cat__card_type_Destined for Glory,0.14795721528939065
+cat__card_type_Future Stars,0.007342989202587378
+cat__card_type_Gold Non Rare,1.1421580507699904
+cat__card_type_Hall of FUT Unleashed,0.46743493114909873
+cat__card_type_Silver Non Rare,0.1769862712603948
+cat__card_type_Star Performer,1.8016158920989784
+cat__card_type_Team of the Week,0.24629089790114614
+cat__card_type_Thunderstruck,-0.35728993780381024
+cat__card_type_Thunderstruck Icon,0.15129972268462258
+cat__card_type_UCL RTTK,0.3997218658660297
+cat__card_type_Ultimate Scream,0.4263682299081538
+cat__card_type_infrequent_sklearn,0.17701990328031314
+cat__card_family_base,-3.3990189168032545
+cat__card_family_hero,1.7532089052995727
+cat__card_family_icon,1.255740182190966
+cat__card_family_promo,0.1437788096675283
+cat__card_family_totw,0.24629089818762326
+cat__league_1A Pro League,0.0019320983663168247
+cat__league_3. Liga,-0.048690502160384654
+cat__league_3F Superliga,-0.054257106989456745
+cat__league_Allsvenskan,-0.06108304692441613
+cat__league_Arkema Première Ligue,0.07606163320553343
+cat__league_Barclays WSL,0.030685041120894308
+cat__league_Brack Super League,-0.04472016070395657
+cat__league_Bundesliga,0.06913844468474557
+cat__league_Bundesliga 2,-0.027829594605610034
+cat__league_CSL,-0.12633341352571353
+cat__league_Calcio A Femminile,0.03265622923518185
+cat__league_Ceska Liga Žen,-4.672165122362646e-05
+cat__league_EFL Championship,0.04145183831329604
+cat__league_EFL League One,0.011017432205545633
+cat__league_EFL League Two,-0.07159491194146922
+cat__league_Eliteserien,-0.01776293390287579
+cat__league_Eredivisie,0.07102448807477856
+cat__league_Finnliiga,0.011767919990157515
+cat__league_GPFBL,-0.09267921958130446
+cat__league_Hellas Liga,0.07029627683166066
+cat__league_Icons,-0.7488759056330259
+cat__league_Indian Super League,0.42539512356724546
+cat__league_Isuzu UTE A League,0.008486756651994375
+cat__league_K League 1,-0.0871820551417373
+cat__league_LALIGA EA SPORTS,0.12093177348449716
+cat__league_LALIGA HYPERMOTION,-0.03769319281283105
+cat__league_LPF,0.025930456109963834
+cat__league_Libertadores,-0.07181562011153211
+cat__league_Liga BBVA MX,0.03857513517848532
+cat__league_Liga Bulgaria,0.07201699689939368
+cat__league_Liga Colombia,0.041383276216153425
+cat__league_Liga Cyprus,-0.016915382393159702
+cat__league_Liga F Moeve,0.06968990755338278
+cat__league_Liga Hrvatska,-0.02371798731132427
+cat__league_Liga Portugal,0.024481624659145926
+cat__league_Liga Portugal Feminino,0.00679734636787885
+cat__league_Ligue 1 McDonald's,0.08065432866173033
+cat__league_Ligue 2 BKT,-0.010360134224660325
+cat__league_MLS,0.03723185134026886
+cat__league_Magyar Liga,-0.10080396390125317
+cat__league_NWSL,-0.02044213462645262
+cat__league_Nederland Vrouwen Liga,0.05501125402326231
+cat__league_PKO BP Ekstraklasa,0.0003311507739495213
+cat__league_Premier League,0.21924676330106313
+cat__league_ROSHN Saudi League,0.32417212528242856
+cat__league_SSE Airtricity PD,-0.07713865892130665
+cat__league_SUPERLIGA,-0.044431446411155484
+cat__league_Scottish Premiership,0.01211494608257481
+cat__league_Serie A Enilive,0.0683495656937859
+cat__league_Serie BKT,0.01240868253660578
+cat__league_Sudamericana,-0.056619382579097405
+cat__league_Sverige Liga,-0.017018123117694916
+cat__league_Thailand League,-0.08437075216277078
+cat__league_Trendyol Süper Lig,0.006491997442400748
+cat__league_Ukrayina Liha,-0.06213553730909644
+cat__league_United Emirates League,-0.03206152371507591
+cat__league_Ö. Bundesliga,-0.06911153490979788
+cat__league_Česká Liga,0.014250813007023164
+cat__league_infrequent_sklearn,0.025707680973195604
+cat__nation_Albania,-0.010950891575272884
+cat__nation_Algeria,-0.1109233287370236
+cat__nation_Argentina,-0.010780256251092675
+cat__nation_Australia,-0.020259457120409215
+cat__nation_Austria,0.0497735051575531
+cat__nation_Belgium,0.01280706225430763
+cat__nation_Bolivia,0.02197776685842313
+cat__nation_Bosnia and Herzegovina,0.03580930524311645
+cat__nation_Brazil,0.0870243670287364
+cat__nation_Bulgaria,-0.002025301232004204
+cat__nation_Burkina Faso,0.06205143499751523
+cat__nation_Cameroon,0.123390800780005
+cat__nation_Canada,-0.02984958303039948
+cat__nation_Cape Verde Islands,-0.09777519310913227
+cat__nation_Chile,0.09567482582131526
+cat__nation_China PR,0.005288731396879507
+cat__nation_Colombia,-0.008638864343107839
+cat__nation_Congo DR,-0.10753144283413961
+cat__nation_Croatia,-0.044799638501007
+cat__nation_Cyprus,-0.05207565807929138
+cat__nation_Czechia,-0.08882423268074482
+cat__nation_Côte d'Ivoire,0.10390041259867104
+cat__nation_Denmark,-0.029110719965456073
+cat__nation_Ecuador,0.1295752824172673
+cat__nation_England,0.07902806675760769
+cat__nation_Finland,-0.08647898460927979
+cat__nation_France,0.060884173338132196
+cat__nation_Gambia,0.018680243680125573
+cat__nation_Georgia,0.08453824866944111
+cat__nation_Germany,-0.02831562264097339
+cat__nation_Ghana,0.03512686043727182
+cat__nation_Greece,0.0037304908579166504
+cat__nation_Guinea,0.10625512195772592
+cat__nation_Guinea-Bissau,0.02554089130790729
+cat__nation_Haiti,0.2869273231090247
+cat__nation_Hungary,0.006429903051854763
+cat__nation_Iceland,-0.09249962035296815
+cat__nation_India,-0.2795474607669664
+cat__nation_Israel,-0.02864807195172834
+cat__nation_Italy,-0.02351427754677855
+cat__nation_Jamaica,-0.21255926737567524
+cat__nation_Japan,-0.05562012123541366
+cat__nation_Korea Republic,0.048541391563236495
+cat__nation_Kosovo,-0.0405919109619773
+cat__nation_Mali,-0.016823048468458477
+cat__nation_Mexico,-0.028773330606544023
+cat__nation_Montenegro,-0.06073822095531907
+cat__nation_Morocco,-0.05434132985485564
+cat__nation_Netherlands,0.03687064677979785
+cat__nation_New Zealand,-0.07592935579446637
+cat__nation_Nigeria,0.02032901360596264
+cat__nation_Northern Ireland,0.0053911075299478434
+cat__nation_Norway,-0.03669258840932194
+cat__nation_Paraguay,-0.0009058342258523417
+cat__nation_Peru,-0.003623595705081943
+cat__nation_Poland,-0.006659284631140538
+cat__nation_Portugal,0.14461996480485353
+cat__nation_Republic of Ireland,-0.027594012971236353
+cat__nation_Romania,0.026665963862061572
+cat__nation_Saudi Arabia,-0.13648031014289225
+cat__nation_Scotland,-0.033137855875774475
+cat__nation_Senegal,-0.04485324623342944
+cat__nation_Serbia,-0.011258281814640546
+cat__nation_Slovakia,0.1106620638846013
+cat__nation_Slovenia,0.0004252351490529327
+cat__nation_Spain,0.04442885410095042
+cat__nation_Sweden,0.02995004905072589
+cat__nation_Switzerland,0.007978983947071949
+cat__nation_Tunisia,0.05711873530324488
+cat__nation_Türkiye,0.08276166131531558
+cat__nation_Ukraine,-0.07008461352442646
+cat__nation_United States,-0.007768533635006874
+cat__nation_Uruguay,0.032579538737536266
+cat__nation_Venezuela,0.03637226440082459
+cat__nation_Wales,-0.022858746505428882
+cat__nation_infrequent_sklearn,-0.019268184719756942
