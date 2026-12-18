@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 data/*.db
 data/raw/
+data/processed/
 models/*.pkl
 logs/
 .ipynb_checkpoints/
