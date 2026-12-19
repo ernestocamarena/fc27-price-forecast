@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EA FC 27 Ultimate Team market: fair value and promo shocks</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  /* Colour roles (reference palette); dark values are their own validated steps, not a flip */
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --text-1: #191919; --text-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --neg: #ec4647; --neutral: #8a8a8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --text-1: #efefef; --text-2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --neg: #eb6263; --neutral: #7a7a7a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root { background: var(--page); color: var(--text-1); min-height: 100vh;
+              font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; }
+  header h1 { font-size: 26px; margin: 0 0 6px; font-weight: 650; }
+  header p { margin: 0; color: var(--text-2); max-width: 860px; }
+  a { color: var(--s1); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 24px 0 8px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .tile .label { font-size: 13px; color: var(--text-2); }
+  .tile .value { font-size: 30px; font-weight: 650; margin: 4px 0 2px; }
+  .tile .note { font-size: 13px; color: var(--text-2); }
+  h2 { font-size: 20px; margin: 40px 0 4px; font-weight: 650; }
+  .section-lede { color: var(--text-2); margin: 0 0 14px; max-width: 900px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 16px 10px; margin-bottom: 16px; }
+  .card h3 { font-size: 15px; margin: 0 0 2px; font-weight: 650; }
+  .card .finding { font-size: 13.5px; color: var(--text-2); margin: 0 0 8px; }
+  .chart { width: 100%; height: 340px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 6px 0 12px; }
+  .filters .flabel { font-size: 13px; color: var(--text-2); margin-right: 6px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .seg button { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; background: transparent; color: var(--text-1); cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] { background: var(--s1); color: #ffffff; font-weight: 600; }
+  .seg button:focus-visible { outline: 2px solid var(--s1); outline-offset: -2px; }
+  details.tv { margin-top: 4px; font-size: 13px; }
+  details.tv summary { cursor: pointer; color: var(--text-2); }
+  .tv table { border-collapse: collapse; margin: 8px 0; font-variant-numeric: tabular-nums; width: 100%; }
+  .tv th, .tv td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); }
+  .tv th:first-child, .tv td:first-child { text-align: left; }
+  .tv th { color: var(--text-2); font-weight: 600; }
+  .tv .scroll { max-height: 260px; overflow: auto; }
+  footer { margin-top: 40px; color: var(--text-2); font-size: 13.5px; max-width: 900px; }
+  footer h2 { color: var(--text-1); }
+  footer li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+
+<header>
+  <h1>EA FC 27 Ultimate Team market: card fair value and promo shocks</h1>
+  <p>Daily console prices for <span id="h-ncards"></span>+ cards, Sep 16 to Dec 10, 2026, scraped from FUTBIN.
+     Two questions: can a model price a card from its attributes alone, and how do weekly promo releases move prices?
+     Hover any chart for exact values, or open its table view.</p>
+</header>
+
+<section class="tiles" aria-label="Headline numbers">
+  <div class="tile"><div class="label">Fair-value pricing error (median, Nov 28)</div>
+    <div class="value" id="k1"></div><div class="note" id="k1n"></div></div>
+  <div class="tile"><div class="label">Weekly snapshots where LightGBM beat the baseline</div>
+    <div class="value" id="k2"></div><div class="note" id="k2n"></div></div>
+  <div class="tile"><div class="label">High-end price change, Monday before to Monday after a Friday promo</div>
+    <div class="value" id="k3"></div><div class="note">average of 10 promo drops, by card group</div></div>
+  <div class="tile"><div class="label">Icons &amp; Heroes, 20 days after Thunderstruck</div>
+    <div class="value" id="k4"></div><div class="note" id="k4n"></div></div>
+</section>
+
+<h2>1. Card fair-value model</h2>
+<p class="section-lede">Predict a card's log price from what it is (rating, card type, league, nation, face stats, PlayStyles, age),
+  never from its own price history. Every prediction comes from a model that never saw that card (5-fold cross-validation grouped by card).</p>
+
+<div class="filters" role="group" aria-label="Accuracy metric">
+  <span class="flabel">Accuracy metric</span>
+  <span class="seg" id="f-metric">
+    <button data-v="median_abs_pct_err" aria-pressed="true">Median % error</button>
+    <button data-v="R2" aria-pressed="false">R²</button>
+  </span>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h3>Accuracy on every Thursday, Oct 1 to Dec 3</h3>
+    <p class="finding" id="f-models"></p>
+    <div class="chart" id="c-models" role="img" aria-label="Line chart of model accuracy by week"></div>
+    <details class="tv"><summary>Table view</summary><div class="scroll" id="t-models"></div></details>
+  </div>
+  <div class="card">
+    <h3>What drives a card's fair value (SHAP, LightGBM)</h3>
+    <p class="finding">Card type (which promo a card belongs to) moves the predicted price about twice as much as rating; league and nation come next.</p>
+    <div class="chart" id="c-shap" role="img" aria-label="Bar chart of the ten most important features"></div>
+    <details class="tv"><summary>Table view</summary><div class="scroll" id="t-shap"></div></details>
+  </div>
+</div>
+
+<div class="filters" role="group" aria-label="Card group">
+  <span class="flabel">Card group</span>
+  <span class="seg" id="f-under">
+    <button data-v="All cards" aria-pressed="true">All cards</button>
+    <button data-v="1,000+ coins" aria-pressed="false">1,000+ coins</button>
+    <button data-v="Rated 82+" aria-pressed="false">Rated 82+</button>
+    <button data-v="Bronze &amp; silver (&lt;75)" aria-pressed="false">Bronze &amp; silver</button>
+  </span>
+</div>
+<div class="card">
+  <h3>Do the most underpriced 10% of cards beat the rest of their group over the next 7 days?</h3>
+  <p class="finding" id="f-under-text"></p>
+  <div class="chart" id="c-under" role="img" aria-label="Weekly gap in 7-day returns between flagged and other cards"></div>
+  <details class="tv"><summary>Table view</summary><div class="scroll" id="t-under"></div></details>
+</div>
+
+<h2>2. Promo shock event study</h2>
+<p class="section-lede">Ten Friday promo drops (Oct 2 to Dec 4). Prices are measured from the Monday before (day −4) through the Monday after (day +3),
+  for cards already on the market. Promo-exposed cards are compared with base gold cards rated 82+ (difference-in-differences).
+  Uncertainty comes from resampling the ten events. These are event studies and hypothesis tests, not experiments.</p>
+
+<div class="filters" role="group" aria-label="Promo-exposed card group">
+  <span class="flabel">Promo-exposed group</span>
+  <span class="seg" id="f-group">
+    <button data-v="Icons &amp; Heroes" aria-pressed="true">Icons &amp; Heroes</button>
+    <button data-v="Older promo cards" aria-pressed="false">Older promo cards</button>
+  </span>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h3>Average price path around a Friday promo drop</h3>
+    <p class="finding" id="f-paths"></p>
+    <div class="chart" id="c-paths" role="img" aria-label="Average price change by day around promo drops"></div>
+    <details class="tv"><summary>Table view</summary><div class="scroll" id="t-paths"></div></details>
+  </div>
+  <div class="card">
+    <h3>Extra price change vs base gold 82+, by the Monday after, per promo</h3>
+    <p class="finding" id="f-events"></p>
+    <div class="chart" id="c-events" role="img" aria-label="Bar chart of difference-in-differences per promo event"></div>
+    <details class="tv"><summary>Table view</summary><div class="scroll" id="t-events"></div></details>
+  </div>
+</div>
+<div class="card">
+  <h3>Thunderstruck: FC 27 vs FC 26 (price change since the day before release)</h3>
+  <p class="finding" id="f-ts"></p>
+  <div class="chart" id="c-ts" role="img" aria-label="Line chart comparing Thunderstruck price paths in FC 26 and FC 27"></div>
+  <details class="tv"><summary>Table view</summary><div class="scroll" id="t-ts"></div></details>
+</div>
+
+<footer>
+  <h2>Data, method and limits</h2>
+  <ul>
+    <li><b>Data:</b> FUTBIN daily average console prices, Sep 16 to Dec 10, 2026. Cards that never traded are dropped; cards that stopped trading are kept.
+      Collection stopped on Dec 12 when FUTBIN began blocking scripted requests; no attempt was made to get around the block.</li>
+    <li><b>Fair value:</b> baselines, ridge regression and LightGBM on log price, scored out-of-fold with card-grouped 5-fold CV; tested on one main day (Nov 28) and ten Thursdays.
+      Adding the card's club was tested and did not improve the model.</li>
+    <li><b>Underpriced test:</b> one week ahead, market-adjusted within each card group, bootstrap 95% intervals; nine non-overlapping Thursday-to-Thursday weeks.</li>
+    <li><b>Event study:</b> promo groups follow FUTBIN's split (Icons &amp; Heroes; older event promo cards, Team of the Week left out). Our FC 27 Thunderstruck path matches FUTBIN's own to within about 1 to 5 points.
+      FC 26 is available only as FUTBIN's averaged path, so the FC 26 vs FC 27 comparison checks FC 26 against FC 27's 95% interval rather than running a full test.</li>
+    <li><b>Limits:</b> one season, about ten weeks; every Friday has a promo, so there is no promo-free comparison week; late-window days mix several promos.</li>
+  </ul>
+  <p>Code and full write-up: <a href="https://github.com/ernestocamarena/fc27-price-forecast">github.com/ernestocamarena/fc27-price-forecast</a></p>
+</footer>
+
+</div>
+</div>
+
+<script>
+const D = __DATA__;
+const state = { metric: "median_abs_pct_err", under: "All cards", group: "Icons & Heroes" };
+const COMPARISON = "Base gold 82+ (comparison)";
+const MINUS = "\u2212";
+
+// ---------- formatting & theme ----------
+const num = (x, d = 1) => (x == null ? "–" : x.toFixed(d).replace("-", MINUS));
+const sgn = (x, d = 1) => (x == null ? "–" : (x > 0 ? "+" : "") + num(x, d));
+const shortDate = s => new Date(s + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+function theme() {
+  const cs = getComputedStyle(document.querySelector(".viz-root"));
+  const v = n => cs.getPropertyValue(n).trim();
+  return { surface: v("--surface"), t1: v("--text-1"), t2: v("--text-2"), grid: v("--grid"), axis: v("--axis"),
+           s1: v("--s1"), s2: v("--s2"), s3: v("--s3"), neg: v("--neg"), neutral: v("--neutral") };
+}
+function rgba(hex, a) {
+  const h = hex.replace("#", ""); const n = parseInt(h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function layout(t, extra = {}) {
+  const axis = { gridcolor: t.grid, linecolor: t.axis, zeroline: false, tickfont: { color: t.t2 }, title: { font: { color: t.t2, size: 12 } } };
+  return Object.assign({
+    paper_bgcolor: t.surface, plot_bgcolor: t.surface,
+    font: { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', color: t.t2, size: 12 },
+    margin: { l: 58, r: 20, t: 64, b: 48 },
+    // legend sits above the plot area (anchored at its bottom edge), never over the data
+    legend: { orientation: "h", x: 0, xanchor: "left", y: 1.02, yanchor: "bottom", font: { color: t.t2 } },
+    hoverlabel: { bgcolor: t.surface, bordercolor: t.axis, font: { color: t.t1 } },
+    xaxis: Object.assign({}, axis), yaxis: Object.assign({}, axis, { zeroline: true, zerolinecolor: t.axis }),
+  }, extra);
+}
+const CFG = { responsive: true, displayModeBar: false };
+function table(id, cols, rows) {
+  const head = "<tr>" + cols.map(c => `<th>${c[0]}</th>`).join("") + "</tr>";
+  const body = rows.map(r => "<tr>" + cols.map(c => `<td>${c[1](r)}</td>`).join("") + "</tr>").join("");
+  document.getElementById(id).innerHTML = `<table>${head}${body}</table>`;
+}
+function errBars(rows, mid, lo, hi, color) {
+  return { type: "data", symmetric: false, array: rows.map(r => r[hi] - r[mid]), arrayminus: rows.map(r => r[mid] - r[lo]),
+           color, thickness: 1.5, width: 3 };
+}
+function dayTicks() {
+  return { tickvals: [-3, -2, -1, 0, 1, 2, 3], ticktext: ["Tue −3", "Wed −2", "Thu −1", "Fri 0", "Sat +1", "Sun +2", "Mon +3"] };
+}
+
+// ---------- headline tiles ----------
+function tiles() {
+  const k = D.kpi;
+  document.getElementById("h-ncards").textContent = k.n_cards.toLocaleString("en-US");
+  document.getElementById("k1").textContent = num(k.lgbm_err) + "%";
+  document.getElementById("k1n").textContent = `LightGBM vs ${num(k.base_err)}% for the best simple baseline (R² ${num(k.lgbm_r2, 3)})`;
+  document.getElementById("k2").textContent = `${k.weeks_won} of ${k.weeks}`;
+  document.getElementById("k2n").textContent = `median error ${num(k.mean_edge)} points lower on average`;
+  document.getElementById("k3").textContent = `${num(k.drop_min, 0)}% to ${num(k.drop_max, 0)}%`;
+  document.getElementById("k4").textContent = `${num(k.ts_fc27, 0)}% vs ${num(k.ts_fc26, 0)}%`;
+  document.getElementById("k4n").textContent = "FC 27 vs FC 26: roughly twice the drop, no recovery";
+}
+
+// ---------- 1a. weekly accuracy ----------
+const MODEL_ORDER = ["LightGBM", "Ridge regression", "Baseline (rating × card family)"];
+const MODEL_SHORT = { "LightGBM": "LightGBM", "Ridge regression": "Ridge", "Baseline (rating × card family)": "Baseline" };
+function chartModels(t) {
+  const m = state.metric, isErr = m === "median_abs_pct_err";
+  const colors = [t.s1, t.s2, t.s3];
+  const traces = MODEL_ORDER.map((name, i) => {
+    const rows = D.models.filter(r => r.model === name);
+    return { x: rows.map(r => r.date), y: rows.map(r => r[m]), name, mode: "lines+markers", type: "scatter",
+             line: { color: colors[i], width: 2 }, marker: { size: 8, color: colors[i], line: { color: t.surface, width: 2 } },
+             hovertemplate: `${name}: %{y:${isErr ? ".1f" : ".3f"}}${isErr ? "%" : ""}<extra></extra>` };
+  });
+  // direct labels at the line ends, nudged apart so they never collide
+  const ends = traces.map((tr, i) => ({ y: tr.y[tr.y.length - 1], x: tr.x[tr.x.length - 1], name: MODEL_SHORT[MODEL_ORDER[i]] }));
+  const all = traces.flatMap(tr => tr.y), span = Math.max(...all) - Math.min(...all), gap = span * 0.08;
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < gap) ends[i].ly = (ends[i - 1].ly ?? ends[i - 1].y) + gap;
+  const ann = ends.map(e => ({ x: e.x, y: e.ly ?? e.y, text: e.name, xanchor: "left", xshift: 10, showarrow: false, font: { color: t.t1, size: 12 } }));
+  Plotly.react("c-models", traces, layout(t, {
+    hovermode: "x unified", showlegend: true, annotations: ann, margin: { l: 58, r: 80, t: 64, b: 48 },
+    yaxis: Object.assign(layout(t).yaxis, { title: { text: isErr ? "Median absolute % error (lower is better)" : "R² (higher is better)" }, zeroline: false }),
+    xaxis: Object.assign(layout(t).xaxis, { type: "date", tickformat: "%b %d" }),
+  }), CFG);
+  const k = D.kpi;
+  document.getElementById("f-models").textContent =
+    `LightGBM had the lowest error in ${k.weeks_won} of ${k.weeks} weekly snapshots, ${num(k.mean_edge)} percentage points below the best baseline on average.`;
+  const wide = {};
+  D.models.forEach(r => { (wide[r.date] ??= { date: r.date, n: r.n_cards })[r.model] = r; });
+  table("t-models", [["Thursday", r => shortDate(r.date)], ["Cards", r => r.n.toLocaleString("en-US")]]
+    .concat(MODEL_ORDER.flatMap(name => [[`${MODEL_SHORT[name]} error %`, r => num(r[name]?.median_abs_pct_err)],
+                                          [`${MODEL_SHORT[name]} R²`, r => num(r[name]?.R2, 3)]])), Object.values(wide));
+}
+
+// ---------- 1b. SHAP ----------
+function chartShap(t) {
+  const rows = [...D.shap].reverse();
+  Plotly.react("c-shap", [{ type: "bar", orientation: "h", x: rows.map(r => r.value), y: rows.map(r => r.feature),
+    marker: { color: t.s1 }, hovertemplate: "%{y}: %{x:.3f} log points<extra></extra>" }],
+    layout(t, { margin: { l: 170, r: 20, t: 10, b: 48 }, bargap: 0.35,
+      xaxis: Object.assign(layout(t).xaxis, { title: { text: "Average effect on log price (mean |SHAP|)" } }),
+      yaxis: Object.assign(layout(t).yaxis, { zeroline: false, gridcolor: "rgba(0,0,0,0)" }) }), CFG);
+  table("t-shap", [["Feature", r => r.feature], ["Mean |SHAP| (log points)", r => num(r.value, 3)]], D.shap);
+}
+
+// ---------- 1c. underpriced ----------
+const SIG_ORDER = ["Below LightGBM fair value", "Below baseline fair value", "Below own 7-day average"];
+function chartUnder(t) {
+  const colors = { [SIG_ORDER[0]]: t.s1, [SIG_ORDER[1]]: t.s3, [SIG_ORDER[2]]: t.s2 };
+  const offsetH = { [SIG_ORDER[0]]: -16, [SIG_ORDER[1]]: 0, [SIG_ORDER[2]]: 16 };   // side by side within each week
+  const traces = SIG_ORDER.map(sig => {
+    const rows = D.under.filter(r => r.cards === state.under && r.signal === sig);
+    const x = rows.map(r => new Date(new Date(r.date + "T00:00:00").getTime() + offsetH[sig] * 3600e3));
+    return { x, y: rows.map(r => r.diff_pct), name: sig, mode: "lines+markers", type: "scatter",
+             line: { color: colors[sig], width: 2 }, marker: { size: 8, color: colors[sig], line: { color: t.surface, width: 2 } },
+             error_y: errBars(rows, "diff_pct", "ci95_low_pct", "ci95_high_pct", colors[sig]),
+             customdata: rows.map(r => [shortDate(r.date), r.ci95_low_pct, r.ci95_high_pct, r.n_flagged]),
+             hovertemplate: `%{customdata[0]} · ${sig}<br>gap %{y:+.1f} pts (95% CI %{customdata[1]:.1f} to %{customdata[2]:.1f}), %{customdata[3]} cards flagged<extra></extra>` };
+  });
+  Plotly.react("c-under", traces, layout(t, {
+    hovermode: "closest",
+    yaxis: Object.assign(layout(t).yaxis, { title: { text: "Flagged minus rest, 7-day return (pct points)" } }),
+    xaxis: Object.assign(layout(t).xaxis, { type: "date", tickformat: "%b %d", title: { text: "Week starting (Thursday)" } }),
+  }), CFG);
+  const s = D.under_summary.find(r => r.cards === state.under && r.signal === SIG_ORDER[0]);
+  const verdict = s.ci95_low_pct > 0 ? "a consistent positive gap" : "no reliable gap";
+  document.getElementById("f-under-text").textContent =
+    `${state.under}: cards furthest below LightGBM fair value beat the rest in ${s.weeks_positive} of ${s.weeks} weeks, ` +
+    `${sgn(s.mean_weekly_diff_pct)} points on average (95% CI ${num(s.ci95_low_pct)} to ${num(s.ci95_high_pct)}): ${verdict}. ` +
+    (state.under === "Rated 82+" ? "For playable cards, cards below their own 7-day average kept falling instead of bouncing back." :
+     state.under.startsWith("Bronze") ? "Cheap cards sit near EA's minimum price, where they can mostly only go up." : "");
+  table("t-under", [["Signal", r => r.signal], ["Weeks positive", r => `${r.weeks_positive} / ${r.weeks}`],
+    ["Mean gap (pts)", r => sgn(r.mean_weekly_diff_pct)], ["95% CI", r => `${num(r.ci95_low_pct)} to ${num(r.ci95_high_pct)}`],
+    ["t-test p", r => num(r.t_test_p, 3)]], D.under_summary.filter(r => r.cards === state.under));
+}
+
+// ---------- 2a. event paths ----------
+function chartPaths(t) {
+  const series = [[`${state.group}: raw`, state.group, t.s1], [`${COMPARISON}: raw`, "Base gold 82+ (comparison)", t.neutral]];
+  const traces = [];
+  series.forEach(([key, name, color]) => {
+    const rows = D.es_day.filter(r => r.series === key).sort((a, b) => a.day - b.day);
+    const x = rows.map(r => r.day);
+    traces.push({ x, y: rows.map(r => r.ci95_high), mode: "lines", line: { width: 0 }, hoverinfo: "skip", showlegend: false });
+    traces.push({ x, y: rows.map(r => r.ci95_low), mode: "lines", line: { width: 0 }, fill: "tonexty", fillcolor: rgba(color, 0.15),
+                  hoverinfo: "skip", showlegend: false });
+    traces.push({ x, y: rows.map(r => r.mean_pct), name, mode: "lines+markers", line: { color, width: 2 },
+                  marker: { size: 8, color, line: { color: t.surface, width: 2 } },
+                  customdata: rows.map(r => [r.ci95_low, r.ci95_high]),
+                  hovertemplate: `${name}: %{y:+.1f}% (95% CI %{customdata[0]:.1f} to %{customdata[1]:.1f})<extra></extra>` });
+  });
+  Plotly.react("c-paths", traces, layout(t, {
+    hovermode: "x unified",
+    shapes: [{ type: "line", x0: 0, x1: 0, yref: "paper", y0: 0, y1: 1, line: { color: t.axis, width: 1 } }],
+    xaxis: Object.assign(layout(t).xaxis, dayTicks(), { title: { text: "Day relative to the Friday drop" } }),
+    yaxis: Object.assign(layout(t).yaxis, { title: { text: "Price change since Monday before (%)" } }),
+  }), CFG);
+  const did = D.es_day.filter(r => r.series === `${state.group}: DiD`);
+  const wed = did.find(r => r.day === -2), mon = did.find(r => r.day === 3);
+  const g = D.es_day.find(r => r.series === `${state.group}: raw` && r.day === 3);
+  const c = D.es_day.find(r => r.series === `${COMPARISON}: raw` && r.day === 3);
+  document.getElementById("f-paths").textContent =
+    `${state.group} end the week ${num(g.mean_pct)}% vs ${num(c.mean_pct)}% for base gold 82+. ` +
+    `The clearest gap is mid-week: ${sgn(wed.mean_pct)} points by Wednesday (95% CI ${num(wed.ci95_low)} to ${num(wed.ci95_high)}), ` +
+    `before the drop; by Monday the gap is ${sgn(mon.mean_pct)} points (95% CI ${num(mon.ci95_low)} to ${num(mon.ci95_high)}).`;
+  const rows = [-3, -2, -1, 0, 1, 2, 3].map(day => ({ day,
+    g: D.es_day.find(r => r.series === `${state.group}: raw` && r.day === day),
+    c: D.es_day.find(r => r.series === `${COMPARISON}: raw` && r.day === day),
+    d: D.es_day.find(r => r.series === `${state.group}: DiD` && r.day === day) }));
+  table("t-paths", [["Day", r => sgn(r.day, 0)], [`${state.group} %`, r => num(r.g.mean_pct)], ["Base gold 82+ %", r => num(r.c.mean_pct)],
+    ["Difference (pts)", r => sgn(r.d.mean_pct)], ["95% CI", r => `${num(r.d.ci95_low)} to ${num(r.d.ci95_high)}`]], rows);
+}
+
+// ---------- 2b. per-event DiD ----------
+function chartEvents(t) {
+  const rows = D.es_event.filter(r => r.group === state.group).sort((a, b) => a.event_date.localeCompare(b.event_date));
+  const labels = rows.map(r => `${r.event} (${shortDate(r.event_date)})`);
+  Plotly.react("c-events", [{ type: "bar", orientation: "h", x: rows.map(r => r.did_day3_pct), y: labels,
+    marker: { color: rows.map(r => (r.did_day3_pct >= 0 ? t.s1 : t.neg)) },
+    hovertemplate: "%{y}: %{x:+.1f} pts vs base gold 82+<extra></extra>" }],
+    layout(t, { margin: { l: 210, r: 20, t: 10, b: 48 }, bargap: 0.35,
+      xaxis: Object.assign(layout(t).xaxis, { zeroline: true, zerolinecolor: t.axis, title: { text: "Extra price change by day +3 (pct points)" } }),
+      yaxis: Object.assign(layout(t).yaxis, { autorange: "reversed", zeroline: false, gridcolor: "rgba(0,0,0,0)" }) }), CFG);
+  const test = D.es_tests[state.group];
+  document.getElementById("f-events").textContent =
+    `Average ${sgn(test.mean)} points across 10 promos, ${test.n_neg} of 10 negative (t-test p = ${num(test.p, 2)}): ` +
+    `the effect depends heavily on the promo, from ${num(test.min)} to ${sgn(test.max)} points.`;
+  table("t-events", [["Promo", (r, i) => r.event], ["Friday", r => shortDate(r.event_date)], ["Difference by day +3 (pts)", r => sgn(r.did_day3_pct)]], rows);
+}
+
+// ---------- 2c. Thunderstruck ----------
+function chartTs(t) {
+  const rows = D.ts.filter(r => r.group === state.group).sort((a, b) => a.day - b.day);
+  const fc27 = rows.filter(r => r.ours_median != null), fb = rows.filter(r => r.futbin_fc27 != null);
+  const ci = D.ts_summary.filter(r => r.group === state.group);
+  const traces = [
+    { x: rows.map(r => r.day), y: rows.map(r => r.futbin_fc26), name: "FC 26 (FUTBIN)", mode: "lines", line: { color: t.neutral, width: 2 },
+      hovertemplate: "FC 26: %{y:+.1f}%<extra></extra>" },
+    { x: fb.map(r => r.day), y: fb.map(r => r.futbin_fc27), name: "FC 27 (FUTBIN)", mode: "lines", line: { color: t.s2, width: 2, dash: "dash" },
+      hovertemplate: "FC 27, FUTBIN: %{y:+.1f}%<extra></extra>" },
+    { x: fc27.map(r => r.day), y: fc27.map(r => r.ours_median), name: "FC 27 (this project)", mode: "lines", line: { color: t.s1, width: 2 },
+      hovertemplate: "FC 27, this project: %{y:+.1f}%<extra></extra>" },
+    { x: ci.map(r => r.day), y: ci.map(r => r.fc27_ours), mode: "markers", showlegend: false, marker: { size: 8, color: t.s1, line: { color: t.surface, width: 2 } },
+      error_y: errBars(ci, "fc27_ours", "ci95_low", "ci95_high", t.s1), hoverinfo: "skip" },
+  ];
+  const marks = [[0, "Thunderstruck wk 1"], [7, "Thunderstruck wk 2"], [14, "PL Barclaysmen"]];
+  Plotly.react("c-ts", traces, layout(t, {
+    hovermode: "x unified",
+    shapes: marks.map(([x]) => ({ type: "line", x0: x, x1: x, yref: "paper", y0: 0, y1: 1, line: { color: t.axis, width: 1 } })),
+    annotations: marks.map(([x, txt]) => ({ x, yref: "paper", y: 0.99, text: txt, xanchor: "left", xshift: 4, yanchor: "top", showarrow: false, font: { size: 11, color: t.t2 } })),
+    xaxis: Object.assign(layout(t).xaxis, { title: { text: "Days since release (day 0 = Nov 20, 2026, and the FC 26 equivalent)" } }),
+    yaxis: Object.assign(layout(t).yaxis, { title: { text: "Price change since day before release (%)" } }),
+  }), CFG);
+  const d20 = ci.find(r => r.day === 20);
+  document.getElementById("f-ts").textContent =
+    `By day +20, ${state.group} were ${num(d20.fc27_ours)}% in FC 27 (95% CI ${num(d20.ci95_low)} to ${num(d20.ci95_high)}) vs ${num(d20.fc26_futbin)}% in FC 26. ` +
+    `This project's FC 27 line tracks FUTBIN's own FC 27 numbers closely, which checks the price data.`;
+  table("t-ts", [["Day", r => sgn(r.day, 0)], ["FC 27, this project %", r => num(r.fc27_ours)], ["95% CI", r => `${num(r.ci95_low)} to ${num(r.ci95_high)}`],
+    ["FC 26 (FUTBIN) %", r => num(r.fc26_futbin)]], ci);
+}
+
+// ---------- wiring ----------
+function renderAll() {
+  const t = theme();
+  chartModels(t); chartShap(t); chartUnder(t); chartPaths(t); chartEvents(t); chartTs(t);
+}
+function bindSeg(id, key, charts) {
+  document.querySelectorAll(`#${id} button`).forEach(btn => btn.addEventListener("click", () => {
+    state[key] = btn.dataset.v;
+    document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    const t = theme(); charts.forEach(fn => fn(t));
+  }));
+}
+tiles();
+renderAll();
+bindSeg("f-metric", "metric", [chartModels]);
+bindSeg("f-under", "under", [chartUnder]);
+bindSeg("f-group", "group", [chartPaths, chartEvents, chartTs]);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+</script>
+</body>
+</html>

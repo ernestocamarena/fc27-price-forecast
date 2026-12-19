@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EA FC 27 Ultimate Team market: fair value and promo shocks</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  /* Colour roles (reference palette); dark values are their own validated steps, not a flip */
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff; --text-1: #191919; --text-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --s1: #257de0; --s2: #f47230; --s3: #00b894; --neg: #ec4647; --neutral: #8a8a8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919; --text-1: #efefef; --text-2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --s1: #338ced; --s2: #e76624; --s3: #00a888; --neg: #eb6263; --neutral: #7a7a7a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root { background: var(--page); color: var(--text-1); min-height: 100vh;
+              font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.45; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; }
+  header h1 { font-size: 26px; margin: 0 0 6px; font-weight: 650; }
+  header p { margin: 0; color: var(--text-2); max-width: 860px; }
+  a { color: var(--s1); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 24px 0 8px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .tile .label { font-size: 13px; color: var(--text-2); }
+  .tile .value { font-size: 30px; font-weight: 650; margin: 4px 0 2px; }
+  .tile .note { font-size: 13px; color: var(--text-2); }
+  h2 { font-size: 20px; margin: 40px 0 4px; font-weight: 650; }
+  .section-lede { color: var(--text-2); margin: 0 0 14px; max-width: 900px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 16px 10px; margin-bottom: 16px; }
+  .card h3 { font-size: 15px; margin: 0 0 2px; font-weight: 650; }
+  .card .finding { font-size: 13.5px; color: var(--text-2); margin: 0 0 8px; }
+  .chart { width: 100%; height: 340px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 6px 0 12px; }
+  .filters .flabel { font-size: 13px; color: var(--text-2); margin-right: 6px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .seg button { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; background: transparent; color: var(--text-1); cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--border); }
+  .seg button[aria-pressed="true"] { background: var(--s1); color: #ffffff; font-weight: 600; }
+  .seg button:focus-visible { outline: 2px solid var(--s1); outline-offset: -2px; }
+  details.tv { margin-top: 4px; font-size: 13px; }
+  details.tv summary { cursor: pointer; color: var(--text-2); }
+  .tv table { border-collapse: collapse; margin: 8px 0; font-variant-numeric: tabular-nums; width: 100%; }
+  .tv th, .tv td { text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--grid); }
+  .tv th:first-child, .tv td:first-child { text-align: left; }
+  .tv th { color: var(--text-2); font-weight: 600; }
+  .tv .scroll { max-height: 260px; overflow: auto; }
+  footer { margin-top: 40px; color: var(--text-2); font-size: 13.5px; max-width: 900px; }
+  footer h2 { color: var(--text-1); }
+  footer li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+
+<header>
+  <h1>EA FC 27 Ultimate Team market: card fair value and promo shocks</h1>
+  <p>Daily console prices for <span id="h-ncards"></span>+ cards, Sep 16 to Dec 10, 2026, scraped from FUTBIN.
+     Two questions: can a model price a card from its attributes alone, and how do weekly promo releases move prices?
+     Hover any chart for exact values, or open its table view.</p>
+</header>
+
+<section class="tiles" aria-label="Headline numbers">
+  <div class="tile"><div class="label">Fair-value pricing error (median, Nov 28)</div>
+    <div class="value" id="k1"></div><div class="note" id="k1n"></div></div>
+  <div class="tile"><div class="label">Weekly snapshots where LightGBM beat the baseline</div>
+    <div class="value" id="k2"></div><div class="note" id="k2n"></div></div>
+  <div class="tile"><div class="label">High-end price change, Monday before to Monday after a Friday promo</div>
+    <div class="value" id="k3"></div><div class="note">average of 10 promo drops, by card group</div></div>
+  <div class="tile"><div class="label">Icons &amp; Heroes, 20 days after Thunderstruck</div>
+    <div class="value" id="k4"></div><div class="note" id="k4n"></div></div>
+</section>
+
+<h2>1. Card fair-value model</h2>
+<p class="section-lede">Predict a card's log price from what it is (rating, card type, league, nation, face stats, PlayStyles, age),
+  never from its own price history. Every prediction comes from a model that never saw that card (5-fold cross-validation grouped by card).</p>
+
+<div class="filters" role="group" aria-label="Accuracy metric">
+  <span class="flabel">Accuracy metric</span>
+  <span class="seg" id="f-metric">
+    <button data-v="median_abs_pct_err" aria-pressed="true">Median % error</button>
+    <button data-v="R2" aria-pressed="false">R²</button>
+  </span>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h3>Accuracy on every Thursday, Oct 1 to Dec 3</h3>
+    <p class="finding" id="f-models"></p>
+    <div class="chart" id="c-models" role="img" aria-label="Line chart of model accuracy by week"></div>
+    <details class="tv"><summary>Table view</summary><div class="scroll" id="t-models"></div></details>
+  </div>
+  <div class="card">
+    <h3>What drives a card's fair value (SHAP, LightGBM)</h3>
+    <p class="finding">Card type (which promo a card belongs to) moves the predicted price about twice as much as rating; league and nation come next.</p>
+    <div class="chart" id="c-shap" role="img" aria-label="Bar chart of the ten most important features"></div>
+    <details class="tv"><summary>Table view</summary><div class="scroll" id="t-shap"></div></details>
+  </div>
+</div>
+
+<div class="filters" role="group" aria-label="Card group">
+  <span class="flabel">Card group</span>
+  <span class="seg" id="f-under">
+    <button data-v="All cards" aria-pressed="true">All cards</button>
+    <button data-v="1,000+ coins" aria-pressed="false">1,000+ coins</button>
+    <button data-v="Rated 82+" aria-pressed="false">Rated 82+</button>
+    <button data-v="Bronze &amp; silver (&lt;75)" aria-pressed="false">Bronze &amp; silver</button>
+  </span>
+</div>
+<div class="card">
+  <h3>Do the most underpriced 10% of cards beat the rest of their group over the next 7 days?</h3>
+  <p class="finding" id="f-under-text"></p>
+  <div class="chart" id="c-under" role="img" aria-label="Weekly gap in 7-day returns between flagged and other cards"></div>
+  <details class="tv"><summary>Table view</summary><div class="scroll" id="t-under"></div></details>
+</div>
+
+<h2>2. Promo shock event study</h2>
+<p class="section-lede">Ten Friday promo drops (Oct 2 to Dec 4). Prices are measured from the Monday before (day −4) through the Monday after (day +3),
+  for cards already on the market. Promo-exposed cards are compared with base gold cards rated 82+ (difference-in-differences).
+  Uncertainty comes from resampling the ten events. These are event studies and hypothesis tests, not experiments.</p>
+
+<div class="filters" role="group" aria-label="Promo-exposed card group">
+  <span class="flabel">Promo-exposed group</span>
+  <span class="seg" id="f-group">
+    <button data-v="Icons &amp; Heroes" aria-pressed="true">Icons &amp; Heroes</button>
+    <button data-v="Older promo cards" aria-pressed="false">Older promo cards</button>
+  </span>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h3>Average price path around a Friday promo drop</h3>
+    <p class="finding" id="f-paths"></p>
+    <div class="chart" id="c-paths" role="img" aria-label="Average price change by day around promo drops"></div>
+    <details class="tv"><summary>Table view</summary><div class="scroll" id="t-paths"></div></details>
+  </div>
+  <div class="card">
+    <h3>Extra price change vs base gold 82+, by the Monday after, per promo</h3>
+    <p class="finding" id="f-events"></p>
+    <div class="chart" id="c-events" role="img" aria-label="Bar chart of difference-in-differences per promo event"></div>
+    <details class="tv"><summary>Table view</summary><div class="scroll" id="t-events"></div></details>
+  </div>
+</div>
+<div class="card">
+  <h3>Thunderstruck: FC 27 vs FC 26 (price change since the day before release)</h3>
+  <p class="finding" id="f-ts"></p>
+  <div class="chart" id="c-ts" role="img" aria-label="Line chart comparing Thunderstruck price paths in FC 26 and FC 27"></div>
+  <details class="tv"><summary>Table view</summary><div class="scroll" id="t-ts"></div></details>
+</div>
+
+<footer>
+  <h2>Data, method and limits</h2>
+  <ul>
+    <li><b>Data:</b> FUTBIN daily average console prices, Sep 16 to Dec 10, 2026. Cards that never traded are dropped; cards that stopped trading are kept.
+      Collection stopped on Dec 12 when FUTBIN began blocking scripted requests; no attempt was made to get around the block.</li>
+    <li><b>Fair value:</b> baselines, ridge regression and LightGBM on log price, scored out-of-fold with card-grouped 5-fold CV; tested on one main day (Nov 28) and ten Thursdays.
+      Adding the card's club was tested and did not improve the model.</li>
+    <li><b>Underpriced test:</b> one week ahead, market-adjusted within each card group, bootstrap 95% intervals; nine non-overlapping Thursday-to-Thursday weeks.</li>
+    <li><b>Event study:</b> promo groups follow FUTBIN's split (Icons &amp; Heroes; older event promo cards, Team of the Week left out). Our FC 27 Thunderstruck path matches FUTBIN's own to within about 1 to 5 points.
+      FC 26 is available only as FUTBIN's averaged path, so the FC 26 vs FC 27 comparison checks FC 26 against FC 27's 95% interval rather than running a full test.</li>
+    <li><b>Limits:</b> one season, about ten weeks; every Friday has a promo, so there is no promo-free comparison week; late-window days mix several promos.</li>
+  </ul>
+  <p>Code and full write-up: <a href="https://github.com/ernestocamarena/fc27-price-forecast">github.com/ernestocamarena/fc27-price-forecast</a></p>
+</footer>
+
+</div>
+</div>
+
+<script>
+const D = {"kpi": {"lgbm_err": 7.378034585754323, "base_err": 8.91685396632389, "lgbm_r2": 0.9390746408699008, "n_cards": 15639, "weeks_won": 10, "weeks": 10, "mean_edge": 3.458132031591582, "drop_min": -5.162726068284876, "drop_max": -14.201853322103414, "ts_fc27": -43.79160422563875, "ts_fc26": -20.9}, "models": [{"date": "2026-10-01", "model": "Baseline (rating \u00d7 card family)", "R2": 0.9084986342, "median_abs_pct_err": 9.7294112146, "n_cards": 14640}, {"date": "2026-10-01", "model": "Ridge regression", "R2": 0.9219461841, "median_abs_pct_err": 10.9419067644, "n_cards": 14640}, {"date": "2026-10-01", "model": "LightGBM", "R2": 0.9346688804, "median_abs_pct_err": 8.6382598527, "n_cards": 14640}, {"date": "2026-10-08", "model": "Baseline (rating \u00d7 card family)", "R2": 0.930235084, "median_abs_pct_err": 10.2438451101, "n_cards": 14709}, {"date": "2026-10-08", "model": "Ridge regression", "R2": 0.9365471183, "median_abs_pct_err": 10.1917245823, "n_cards": 14709}, {"date": "2026-10-08", "model": "LightGBM", "R2": 0.9449574359, "median_abs_pct_err": 8.0237359504, "n_cards": 14709}, {"date": "2026-10-15", "model": "Baseline (rating \u00d7 card family)", "R2": 0.9236529688, "median_abs_pct_err": 10.8704533164, "n_cards": 14801}, {"date": "2026-10-15", "model": "Ridge regression", "R2": 0.9389687382, "median_abs_pct_err": 8.9029802253, "n_cards": 14801}, {"date": "2026-10-15", "model": "LightGBM", "R2": 0.9459613635, "median_abs_pct_err": 6.7973283317, "n_cards": 14801}, {"date": "2026-10-22", "model": "Baseline (rating \u00d7 card family)", "R2": 0.9405169435, "median_abs_pct_err": 10.181854532, "n_cards": 14870}, {"date": "2026-10-22", "model": "Ridge regression", "R2": 0.9438175537, "median_abs_pct_err": 9.7385455683, "n_cards": 14870}, {"date": "2026-10-22", "model": "LightGBM", "R2": 0.9513098391, "median_abs_pct_err": 8.1375893348, "n_cards": 14870}, {"date": "2026-10-29", "model": "Baseline (rating \u00d7 card family)", "R2": 0.9373784288, "median_abs_pct_err": 12.5813837899, "n_cards": 14970}, {"date": "2026-10-29", "model": "Ridge regression", "R2": 0.9429724762, "median_abs_pct_err": 10.5280699487, "n_cards": 14970}, {"date": "2026-10-29", "model": "LightGBM", "R2": 0.9494133719, "median_abs_pct_err": 8.6843046111, "n_cards": 14970}, {"date": "2026-11-05", "model": "Baseline (rating \u00d7 card family)", "R2": 0.9289426216, "median_abs_pct_err": 17.6061813746, "n_cards": 15188}, {"date": "2026-11-05", "model": "Ridge regression", "R2": 0.9382599162, "median_abs_pct_err": 13.6179189647, "n_cards": 15188}, {"date": "2026-11-05", "model": "LightGBM", "R2": 0.947673869, "median_abs_pct_err": 10.1810164111, "n_cards": 15188}, {"date": "2026-11-12", "model": "Baseline (rating \u00d7 card family)", "R2": 0.9307790397, "median_abs_pct_err": 12.8338254063, "n_cards": 15312}, {"date": "2026-11-12", "model": "Ridge regression", "R2": 0.9351367937, "median_abs_pct_err": 11.4946551946, "n_cards": 15312}, {"date": "2026-11-12", "model": "LightGBM", "R2": 0.9412053051, "median_abs_pct_err": 9.0828458232, "n_cards": 15312}, {"date": "2026-11-19", "model": "Baseline (rating \u00d7 card family)", "R2": 0.9348405703, "median_abs_pct_err": 11.8390069545, "n_cards": 15399}, {"date": "2026-11-19", "model": "Ridge regression", "R2": 0.9404344142, "median_abs_pct_err": 9.1075671712, "n_cards": 15399}, {"date": "2026-11-19", "model": "LightGBM", "R2": 0.9467635475, "median_abs_pct_err": 6.0696804666, "n_cards": 15399}, {"date": "2026-11-26", "model": "Baseline (rating \u00d7 card family)", "R2": 0.920821882, "median_abs_pct_err": 11.3906303317, "n_cards": 15516}, {"date": "2026-11-26", "model": "Ridge regression", "R2": 0.9262693436, "median_abs_pct_err": 11.6823373692, "n_cards": 15516}, {"date": "2026-11-26", "model": "LightGBM", "R2": 0.9351409732, "median_abs_pct_err": 8.6554918111, "n_cards": 15516}, {"date": "2026-12-03", "model": "Baseline (rating \u00d7 card family)", "R2": 0.9187827436, "median_abs_pct_err": 10.5553336436, "n_cards": 15717}, {"date": "2026-12-03", "model": "Ridge regression", "R2": 0.9217118294, "median_abs_pct_err": 12.2718270956, "n_cards": 15717}, {"date": "2026-12-03", "model": "LightGBM", "R2": 0.9329735353, "median_abs_pct_err": 8.980352765, "n_cards": 15717}], "shap": [{"feature": "Card type (promo)", "value": 0.6035233612}, {"feature": "Overall rating", "value": 0.2871413553}, {"feature": "Card family", "value": 0.1062366104}, {"feature": "League", "value": 0.0600016635}, {"feature": "Nation", "value": 0.0365338018}, {"feature": "Pace", "value": 0.0210775067}, {"feature": "Dribbling", "value": 0.0143700992}, {"feature": "Defending", "value": 0.0120931097}, {"feature": "Physical", "value": 0.0105341086}, {"feature": "Number of PlayStyles+", "value": 0.0094394207}], "under": [{"date": "2026-10-01", "cards": "All cards", "signal": "Below LightGBM fair value", "diff_pct": 4.9649116595, "ci95_low_pct": 4.0271977259, "ci95_high_pct": 5.9595276671, "n_flagged": 1463}, {"date": "2026-10-01", "cards": "All cards", "signal": "Below baseline fair value", "diff_pct": 6.7014999187, "ci95_low_pct": 5.890939252, "ci95_high_pct": 7.5137009019, "n_flagged": 1463}, {"date": "2026-10-01", "cards": "All cards", "signal": "Below own 7-day average", "diff_pct": 10.4574007289, "ci95_low_pct": 8.8587257756, "ci95_high_pct": 12.0487945188, "n_flagged": 1463}, {"date": "2026-10-01", "cards": "1,000+ coins", "signal": "Below LightGBM fair value", "diff_pct": 23.8366076282, "ci95_low_pct": 20.0179939843, "ci95_high_pct": 27.5231385982, "n_flagged": 166}, {"date": "2026-10-01", "cards": "1,000+ coins", "signal": "Below baseline fair value", "diff_pct": 29.2658998326, "ci95_low_pct": 25.4902292417, "ci95_high_pct": 32.6681496025, "n_flagged": 166}, {"date": "2026-10-01", "cards": "1,000+ coins", "signal": "Below own 7-day average", "diff_pct": -0.2951815513, "ci95_low_pct": -8.5319121778, "ci95_high_pct": 7.8463938161, "n_flagged": 166}, {"date": "2026-10-01", "cards": "Rated 82+", "signal": "Below LightGBM fair value", "diff_pct": 7.9699040872, "ci95_low_pct": 3.8043543356, "ci95_high_pct": 11.9359803297, "n_flagged": 99}, {"date": "2026-10-01", "cards": "Rated 82+", "signal": "Below baseline fair value", "diff_pct": 8.8968229409, "ci95_low_pct": 5.3079251245, "ci95_high_pct": 12.6380883158, "n_flagged": 99}, {"date": "2026-10-01", "cards": "Rated 82+", "signal": "Below own 7-day average", "diff_pct": -23.0792283275, "ci95_low_pct": -32.4021182704, "ci95_high_pct": -13.8873242695, "n_flagged": 99}, {"date": "2026-10-01", "cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "diff_pct": 6.1494496419, "ci95_low_pct": 5.0988717704, "ci95_high_pct": 7.1474447951, "n_flagged": 1207}, {"date": "2026-10-01", "cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "diff_pct": 15.3517014252, "ci95_low_pct": 14.5405232444, "ci95_high_pct": 16.142066821, "n_flagged": 1207}, {"date": "2026-10-01", "cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "diff_pct": 12.0445358044, "ci95_low_pct": 10.5418936489, "ci95_high_pct": 13.6040018563, "n_flagged": 1207}, {"date": "2026-10-08", "cards": "All cards", "signal": "Below LightGBM fair value", "diff_pct": 10.2325403567, "ci95_low_pct": 9.1798882957, "ci95_high_pct": 11.4677986529, "n_flagged": 1468}, {"date": "2026-10-08", "cards": "All cards", "signal": "Below baseline fair value", "diff_pct": 4.7655403142, "ci95_low_pct": 3.7765594513, "ci95_high_pct": 5.7826047542, "n_flagged": 1469}, {"date": "2026-10-08", "cards": "All cards", "signal": "Below own 7-day average", "diff_pct": 6.2644861551, "ci95_low_pct": 4.5924514421, "ci95_high_pct": 7.9561951659, "n_flagged": 1468}, {"date": "2026-10-08", "cards": "1,000+ coins", "signal": "Below LightGBM fair value", "diff_pct": 18.0363560777, "ci95_low_pct": 14.5864980125, "ci95_high_pct": 21.3308927431, "n_flagged": 187}, {"date": "2026-10-08", "cards": "1,000+ coins", "signal": "Below baseline fair value", "diff_pct": 21.9162900409, "ci95_low_pct": 19.0252543728, "ci95_high_pct": 24.9067215146, "n_flagged": 187}, {"date": "2026-10-08", "cards": "1,000+ coins", "signal": "Below own 7-day average", "diff_pct": 3.2624772002, "ci95_low_pct": -3.5485951138, "ci95_high_pct": 10.2147873373, "n_flagged": 187}, {"date": "2026-10-08", "cards": "Rated 82+", "signal": "Below LightGBM fair value", "diff_pct": 1.206375216, "ci95_low_pct": -2.0771106834, "ci95_high_pct": 4.6856575948, "n_flagged": 105}, {"date": "2026-10-08", "cards": "Rated 82+", "signal": "Below baseline fair value", "diff_pct": 3.1421394521, "ci95_low_pct": -0.0726437273, "ci95_high_pct": 6.4078398997, "n_flagged": 105}, {"date": "2026-10-08", "cards": "Rated 82+", "signal": "Below own 7-day average", "diff_pct": -26.9255014193, "ci95_low_pct": -32.6550964787, "ci95_high_pct": -20.7003211056, "n_flagged": 105}, {"date": "2026-10-08", "cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "diff_pct": 6.5941219814, "ci95_low_pct": 5.2543481888, "ci95_high_pct": 7.9622892773, "n_flagged": 1204}, {"date": "2026-10-08", "cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "diff_pct": -9.800149124, "ci95_low_pct": -10.663024432, "ci95_high_pct": -8.9620856654, "n_flagged": 1204}, {"date": "2026-10-08", "cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "diff_pct": 33.4550446784, "ci95_low_pct": 32.747709283, "ci95_high_pct": 34.2211849957, "n_flagged": 5223}, {"date": "2026-10-15", "cards": "All cards", "signal": "Below LightGBM fair value", "diff_pct": -3.6843885761, "ci95_low_pct": -4.782723215, "ci95_high_pct": -2.5466564587, "n_flagged": 1477}, {"date": "2026-10-15", "cards": "All cards", "signal": "Below baseline fair value", "diff_pct": 10.9480658563, "ci95_low_pct": 9.6356666765, "ci95_high_pct": 12.2502565691, "n_flagged": 1477}, {"date": "2026-10-15", "cards": "All cards", "signal": "Below own 7-day average", "diff_pct": 14.2928177711, "ci95_low_pct": 12.7117924199, "ci95_high_pct": 15.7999923597, "n_flagged": 1477}, {"date": "2026-10-15", "cards": "1,000+ coins", "signal": "Below LightGBM fair value", "diff_pct": 10.4928176996, "ci95_low_pct": 8.0746502079, "ci95_high_pct": 13.0752281121, "n_flagged": 149}, {"date": "2026-10-15", "cards": "1,000+ coins", "signal": "Below baseline fair value", "diff_pct": 12.3540222194, "ci95_low_pct": 9.8269406727, "ci95_high_pct": 14.9277125365, "n_flagged": 149}, {"date": "2026-10-15", "cards": "1,000+ coins", "signal": "Below own 7-day average", "diff_pct": -14.5389504181, "ci95_low_pct": -21.3863227411, "ci95_high_pct": -8.0378520367, "n_flagged": 149}, {"date": "2026-10-15", "cards": "Rated 82+", "signal": "Below LightGBM fair value", "diff_pct": 7.6311123031, "ci95_low_pct": 4.983923287, "ci95_high_pct": 10.1687386163, "n_flagged": 110}, {"date": "2026-10-15", "cards": "Rated 82+", "signal": "Below baseline fair value", "diff_pct": 9.479837024, "ci95_low_pct": 6.7946322884, "ci95_high_pct": 12.2611867906, "n_flagged": 110}, {"date": "2026-10-15", "cards": "Rated 82+", "signal": "Below own 7-day average", "diff_pct": -16.1561420209, "ci95_low_pct": -22.2424818793, "ci95_high_pct": -10.4890366006, "n_flagged": 110}, {"date": "2026-10-15", "cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "diff_pct": -2.9470335476, "ci95_low_pct": -4.2005628681, "ci95_high_pct": -1.620781485, "n_flagged": 1206}, {"date": "2026-10-15", "cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "diff_pct": 25.3620359549, "ci95_low_pct": 24.1781224038, "ci95_high_pct": 26.6370295578, "n_flagged": 1209}, {"date": "2026-10-15", "cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "diff_pct": 15.4230729237, "ci95_low_pct": 13.8574258476, "ci95_high_pct": 17.0024054995, "n_flagged": 1206}, {"date": "2026-10-22", "cards": "All cards", "signal": "Below LightGBM fair value", "diff_pct": 6.348463681, "ci95_low_pct": 5.353250793, "ci95_high_pct": 7.4383128601, "n_flagged": 1486}, {"date": "2026-10-22", "cards": "All cards", "signal": "Below baseline fair value", "diff_pct": 8.0063977989, "ci95_low_pct": 7.1681105187, "ci95_high_pct": 8.8620442864, "n_flagged": 1486}, {"date": "2026-10-22", "cards": "All cards", "signal": "Below own 7-day average", "diff_pct": 1.0602335015, "ci95_low_pct": -0.4353965062, "ci95_high_pct": 2.5158972308, "n_flagged": 1486}, {"date": "2026-10-22", "cards": "1,000+ coins", "signal": "Below LightGBM fair value", "diff_pct": 11.7094595782, "ci95_low_pct": 9.6441990852, "ci95_high_pct": 13.7892725997, "n_flagged": 184}, {"date": "2026-10-22", "cards": "1,000+ coins", "signal": "Below baseline fair value", "diff_pct": 9.8881946426, "ci95_low_pct": 7.5778157024, "ci95_high_pct": 12.2158890939, "n_flagged": 184}, {"date": "2026-10-22", "cards": "1,000+ coins", "signal": "Below own 7-day average", "diff_pct": -11.8235289315, "ci95_low_pct": -18.2481749208, "ci95_high_pct": -5.4608613908, "n_flagged": 184}, {"date": "2026-10-22", "cards": "Rated 82+", "signal": "Below LightGBM fair value", "diff_pct": 0.8613252846, "ci95_low_pct": -1.0470608425, "ci95_high_pct": 2.8030739404, "n_flagged": 116}, {"date": "2026-10-22", "cards": "Rated 82+", "signal": "Below baseline fair value", "diff_pct": -0.8953740699, "ci95_low_pct": -2.9482875976, "ci95_high_pct": 1.2496490941, "n_flagged": 116}, {"date": "2026-10-22", "cards": "Rated 82+", "signal": "Below own 7-day average", "diff_pct": -7.7364005491, "ci95_low_pct": -12.646335821, "ci95_high_pct": -2.9541884426, "n_flagged": 116}, {"date": "2026-10-22", "cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "diff_pct": 5.666949455, "ci95_low_pct": 4.5249156575, "ci95_high_pct": 6.8864952261, "n_flagged": 1206}, {"date": "2026-10-22", "cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "diff_pct": 9.1306871752, "ci95_low_pct": 8.4758914242, "ci95_high_pct": 9.8361037399, "n_flagged": 1206}, {"date": "2026-10-22", "cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "diff_pct": 2.9020391922, "ci95_low_pct": 1.375055903, "ci95_high_pct": 4.4775401064, "n_flagged": 1206}, {"date": "2026-10-29", "cards": "All cards", "signal": "Below LightGBM fair value", "diff_pct": 0.5310160013, "ci95_low_pct": -0.7807424625, "ci95_high_pct": 1.844656203, "n_flagged": 1497}, {"date": "2026-10-29", "cards": "All cards", "signal": "Below baseline fair value", "diff_pct": -0.8226390859, "ci95_low_pct": -2.0710906012, "ci95_high_pct": 0.5207060279, "n_flagged": 1546}, {"date": "2026-10-29", "cards": "All cards", "signal": "Below own 7-day average", "diff_pct": -3.3858765588, "ci95_low_pct": -5.1262895064, "ci95_high_pct": -1.5494602053, "n_flagged": 1497}, {"date": "2026-10-29", "cards": "1,000+ coins", "signal": "Below LightGBM fair value", "diff_pct": -5.5114067178, "ci95_low_pct": -8.3762318897, "ci95_high_pct": -2.665000171, "n_flagged": 227}, {"date": "2026-10-29", "cards": "1,000+ coins", "signal": "Below baseline fair value", "diff_pct": -10.1850729534, "ci95_low_pct": -12.9430369547, "ci95_high_pct": -7.401894455, "n_flagged": 227}, {"date": "2026-10-29", "cards": "1,000+ coins", "signal": "Below own 7-day average", "diff_pct": -12.1428098505, "ci95_low_pct": -17.8942306601, "ci95_high_pct": -6.5101682857, "n_flagged": 227}, {"date": "2026-10-29", "cards": "Rated 82+", "signal": "Below LightGBM fair value", "diff_pct": -3.6069878889, "ci95_low_pct": -6.6185214175, "ci95_high_pct": -0.7557232917, "n_flagged": 123}, {"date": "2026-10-29", "cards": "Rated 82+", "signal": "Below baseline fair value", "diff_pct": -4.4325118159, "ci95_low_pct": -7.4356443871, "ci95_high_pct": -1.3444092267, "n_flagged": 123}, {"date": "2026-10-29", "cards": "Rated 82+", "signal": "Below own 7-day average", "diff_pct": -11.7073305126, "ci95_low_pct": -17.5454910937, "ci95_high_pct": -6.1969061508, "n_flagged": 123}, {"date": "2026-10-29", "cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "diff_pct": 5.3506398865, "ci95_low_pct": 4.0502900712, "ci95_high_pct": 6.8430361816, "n_flagged": 1208}, {"date": "2026-10-29", "cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "diff_pct": 0.1920659712, "ci95_low_pct": -0.9150934235, "ci95_high_pct": 1.4560082787, "n_flagged": 1226}, {"date": "2026-10-29", "cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "diff_pct": -7.8938588523, "ci95_low_pct": -8.7166460367, "ci95_high_pct": -7.0250427021, "n_flagged": 4695}, {"date": "2026-11-05", "cards": "All cards", "signal": "Below LightGBM fair value", "diff_pct": 5.579385522, "ci95_low_pct": 4.383909373, "ci95_high_pct": 6.872885862, "n_flagged": 1519}, {"date": "2026-11-05", "cards": "All cards", "signal": "Below baseline fair value", "diff_pct": 1.5259336311, "ci95_low_pct": 0.4687700895, "ci95_high_pct": 2.7105327593, "n_flagged": 1519}, {"date": "2026-11-05", "cards": "All cards", "signal": "Below own 7-day average", "diff_pct": -0.2449401525, "ci95_low_pct": -2.0169554806, "ci95_high_pct": 1.6536295481, "n_flagged": 1519}, {"date": "2026-11-05", "cards": "1,000+ coins", "signal": "Below LightGBM fair value", "diff_pct": 21.7342402483, "ci95_low_pct": 19.1111671723, "ci95_high_pct": 24.4464471458, "n_flagged": 326}, {"date": "2026-11-05", "cards": "1,000+ coins", "signal": "Below baseline fair value", "diff_pct": 24.8871034756, "ci95_low_pct": 22.5458655426, "ci95_high_pct": 27.4853301171, "n_flagged": 326}, {"date": "2026-11-05", "cards": "1,000+ coins", "signal": "Below own 7-day average", "diff_pct": -2.4614008986, "ci95_low_pct": -7.5870282075, "ci95_high_pct": 2.8078880252, "n_flagged": 326}, {"date": "2026-11-05", "cards": "Rated 82+", "signal": "Below LightGBM fair value", "diff_pct": 5.229821257, "ci95_low_pct": 1.9920534359, "ci95_high_pct": 8.4132461805, "n_flagged": 129}, {"date": "2026-11-05", "cards": "Rated 82+", "signal": "Below baseline fair value", "diff_pct": 4.7222268425, "ci95_low_pct": 1.6673828647, "ci95_high_pct": 7.8874699802, "n_flagged": 129}, {"date": "2026-11-05", "cards": "Rated 82+", "signal": "Below own 7-day average", "diff_pct": -2.924965651, "ci95_low_pct": -9.12782837, "ci95_high_pct": 2.7153459135, "n_flagged": 129}, {"date": "2026-11-05", "cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "diff_pct": 7.796829661, "ci95_low_pct": 6.5143334924, "ci95_high_pct": 9.0834633111, "n_flagged": 1220}, {"date": "2026-11-05", "cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "diff_pct": 8.0572537802, "ci95_low_pct": 7.1606174697, "ci95_high_pct": 9.0319126191, "n_flagged": 1220}, {"date": "2026-11-05", "cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "diff_pct": 2.1136489374, "ci95_low_pct": 0.1852352575, "ci95_high_pct": 3.9982224822, "n_flagged": 1220}, {"date": "2026-11-12", "cards": "All cards", "signal": "Below LightGBM fair value", "diff_pct": -2.2576221238, "ci95_low_pct": -3.279722337, "ci95_high_pct": -1.2209684782, "n_flagged": 1532}, {"date": "2026-11-12", "cards": "All cards", "signal": "Below baseline fair value", "diff_pct": -5.1210288335, "ci95_low_pct": -6.1441735101, "ci95_high_pct": -4.0879940778, "n_flagged": 1532}, {"date": "2026-11-12", "cards": "All cards", "signal": "Below own 7-day average", "diff_pct": -10.8330957379, "ci95_low_pct": -13.2903825402, "ci95_high_pct": -8.49052135, "n_flagged": 1532}, {"date": "2026-11-12", "cards": "1,000+ coins", "signal": "Below LightGBM fair value", "diff_pct": 2.035769506, "ci95_low_pct": -1.2184114279, "ci95_high_pct": 5.6913072193, "n_flagged": 213}, {"date": "2026-11-12", "cards": "1,000+ coins", "signal": "Below baseline fair value", "diff_pct": 3.1390513283, "ci95_low_pct": -0.3324981515, "ci95_high_pct": 6.5896008599, "n_flagged": 213}, {"date": "2026-11-12", "cards": "1,000+ coins", "signal": "Below own 7-day average", "diff_pct": -21.2345239292, "ci95_low_pct": -28.319470123, "ci95_high_pct": -14.4290631906, "n_flagged": 213}, {"date": "2026-11-12", "cards": "Rated 82+", "signal": "Below LightGBM fair value", "diff_pct": -3.0575332164, "ci95_low_pct": -6.7192769938, "ci95_high_pct": 0.5026449384, "n_flagged": 139}, {"date": "2026-11-12", "cards": "Rated 82+", "signal": "Below baseline fair value", "diff_pct": -2.1274708254, "ci95_low_pct": -5.8781723717, "ci95_high_pct": 1.7284741941, "n_flagged": 139}, {"date": "2026-11-12", "cards": "Rated 82+", "signal": "Below own 7-day average", "diff_pct": -9.7232032906, "ci95_low_pct": -16.0608685992, "ci95_high_pct": -3.6560727844, "n_flagged": 139}, {"date": "2026-11-12", "cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "diff_pct": 2.3207066751, "ci95_low_pct": 1.5569792423, "ci95_high_pct": 3.0997645916, "n_flagged": 1221}, {"date": "2026-11-12", "cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "diff_pct": -0.7890381362, "ci95_low_pct": -1.349659547, "ci95_high_pct": -0.2051342703, "n_flagged": 1262}, {"date": "2026-11-12", "cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "diff_pct": -4.2429250781, "ci95_low_pct": -6.934393296, "ci95_high_pct": -1.6371823546, "n_flagged": 1221}, {"date": "2026-11-19", "cards": "All cards", "signal": "Below LightGBM fair value", "diff_pct": 10.3517296812, "ci95_low_pct": 8.6584666192, "ci95_high_pct": 12.105303396, "n_flagged": 1540}, {"date": "2026-11-19", "cards": "All cards", "signal": "Below baseline fair value", "diff_pct": 3.1033052408, "ci95_low_pct": 1.3716406838, "ci95_high_pct": 4.8467568604, "n_flagged": 1540}, {"date": "2026-11-19", "cards": "All cards", "signal": "Below own 7-day average", "diff_pct": 12.4322491589, "ci95_low_pct": 10.2031641665, "ci95_high_pct": 14.7341636617, "n_flagged": 1540}, {"date": "2026-11-19", "cards": "1,000+ coins", "signal": "Below LightGBM fair value", "diff_pct": -13.1579257713, "ci95_low_pct": -19.6737314116, "ci95_high_pct": -7.1231289291, "n_flagged": 194}, {"date": "2026-11-19", "cards": "1,000+ coins", "signal": "Below baseline fair value", "diff_pct": -11.8449373675, "ci95_low_pct": -17.6759522754, "ci95_high_pct": -6.2842212229, "n_flagged": 194}, {"date": "2026-11-19", "cards": "1,000+ coins", "signal": "Below own 7-day average", "diff_pct": -9.1567589205, "ci95_low_pct": -15.6796605167, "ci95_high_pct": -2.4308331829, "n_flagged": 194}, {"date": "2026-11-19", "cards": "Rated 82+", "signal": "Below LightGBM fair value", "diff_pct": -7.5973280709, "ci95_low_pct": -14.4517906098, "ci95_high_pct": -0.9626804273, "n_flagged": 145}, {"date": "2026-11-19", "cards": "Rated 82+", "signal": "Below baseline fair value", "diff_pct": -7.9263176361, "ci95_low_pct": -14.9298873515, "ci95_high_pct": -1.4349522876, "n_flagged": 145}, {"date": "2026-11-19", "cards": "Rated 82+", "signal": "Below own 7-day average", "diff_pct": -12.7821735616, "ci95_low_pct": -20.5494393698, "ci95_high_pct": -5.1932854575, "n_flagged": 145}, {"date": "2026-11-19", "cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "diff_pct": 15.0639412969, "ci95_low_pct": 13.3988956573, "ci95_high_pct": 16.6781396969, "n_flagged": 1221}, {"date": "2026-11-19", "cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "diff_pct": 4.3767338561, "ci95_low_pct": 2.9258862648, "ci95_high_pct": 5.8240087828, "n_flagged": 1269}, {"date": "2026-11-19", "cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "diff_pct": 34.7607513881, "ci95_low_pct": 33.0993438688, "ci95_high_pct": 36.50921402, "n_flagged": 1222}, {"date": "2026-11-26", "cards": "All cards", "signal": "Below LightGBM fair value", "diff_pct": -0.0416727207, "ci95_low_pct": -1.2388120308, "ci95_high_pct": 1.2155710575, "n_flagged": 1552}, {"date": "2026-11-26", "cards": "All cards", "signal": "Below baseline fair value", "diff_pct": -4.5200360295, "ci95_low_pct": -5.5531663423, "ci95_high_pct": -3.4356590842, "n_flagged": 1552}, {"date": "2026-11-26", "cards": "All cards", "signal": "Below own 7-day average", "diff_pct": -4.9743948821, "ci95_low_pct": -6.8812134616, "ci95_high_pct": -3.0761265, "n_flagged": 1552}, {"date": "2026-11-26", "cards": "1,000+ coins", "signal": "Below LightGBM fair value", "diff_pct": -2.4939601376, "ci95_low_pct": -6.701475438, "ci95_high_pct": 1.6795671309, "n_flagged": 208}, {"date": "2026-11-26", "cards": "1,000+ coins", "signal": "Below baseline fair value", "diff_pct": 2.8136018612, "ci95_low_pct": -1.3978629818, "ci95_high_pct": 6.9168231347, "n_flagged": 208}, {"date": "2026-11-26", "cards": "1,000+ coins", "signal": "Below own 7-day average", "diff_pct": -20.7355625857, "ci95_low_pct": -27.5898408869, "ci95_high_pct": -13.9203873135, "n_flagged": 208}, {"date": "2026-11-26", "cards": "Rated 82+", "signal": "Below LightGBM fair value", "diff_pct": -5.575305813, "ci95_low_pct": -9.8607618985, "ci95_high_pct": -0.9717601796, "n_flagged": 150}, {"date": "2026-11-26", "cards": "Rated 82+", "signal": "Below baseline fair value", "diff_pct": 2.9872851493, "ci95_low_pct": -1.8549646664, "ci95_high_pct": 7.788857439, "n_flagged": 150}, {"date": "2026-11-26", "cards": "Rated 82+", "signal": "Below own 7-day average", "diff_pct": -21.0275214197, "ci95_low_pct": -27.4653591227, "ci95_high_pct": -14.0382227621, "n_flagged": 150}, {"date": "2026-11-26", "cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "diff_pct": 3.0427173975, "ci95_low_pct": 1.9113620211, "ci95_high_pct": 4.1370009009, "n_flagged": 1224}, {"date": "2026-11-26", "cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "diff_pct": -3.8483507539, "ci95_low_pct": -4.8153158408, "ci95_high_pct": -2.841937136, "n_flagged": 1226}, {"date": "2026-11-26", "cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "diff_pct": 2.8290577052, "ci95_low_pct": 1.0071553717, "ci95_high_pct": 4.6040662949, "n_flagged": 1224}], "under_summary": [{"cards": "All cards", "signal": "Below LightGBM fair value", "weeks": 9.0, "weeks_positive": 6.0, "mean_weekly_diff_pct": 3.558262609, "ci95_low_pct": -0.407556751, "ci95_high_pct": 7.524081969, "t_test_p": 0.072338907}, {"cards": "All cards", "signal": "Below baseline fair value", "weeks": 9.0, "weeks_positive": 6.0, "mean_weekly_diff_pct": 2.7318932012, "ci95_low_pct": -1.5106499142, "ci95_high_pct": 6.9744363167, "t_test_p": 0.1758697437}, {"cards": "All cards", "signal": "Below own 7-day average", "weeks": 9.0, "weeks_positive": 5.0, "mean_weekly_diff_pct": 2.7854311094, "ci95_low_pct": -3.828954382, "ci95_high_pct": 9.3998166008, "t_test_p": 0.3599407049}, {"cards": "1,000+ coins", "signal": "Below LightGBM fair value", "weeks": 9.0, "weeks_positive": 6.0, "mean_weekly_diff_pct": 7.4091064568, "ci95_low_pct": -2.5127387427, "ci95_high_pct": 17.3309516564, "t_test_p": 0.1233705024}, {"cards": "1,000+ coins", "signal": "Below baseline fair value", "weeks": 9.0, "weeks_positive": 7.0, "mean_weekly_diff_pct": 9.13712812, "ci95_low_pct": -2.1239476035, "ci95_high_pct": 20.3982038434, "t_test_p": 0.0982453629}, {"cards": "1,000+ coins", "signal": "Below own 7-day average", "weeks": 9.0, "weeks_positive": 1.0, "mean_weekly_diff_pct": -9.9029155428, "ci95_low_pct": -16.5460004391, "ci95_high_pct": -3.2598306465, "t_test_p": 0.008855275}, {"cards": "Rated 82+", "signal": "Below LightGBM fair value", "weeks": 9.0, "weeks_positive": 5.0, "mean_weekly_diff_pct": 0.3401536843, "ci95_low_pct": -4.053899208, "ci95_high_pct": 4.7342065766, "t_test_p": 0.8627578894}, {"cards": "Rated 82+", "signal": "Below baseline fair value", "weeks": 9.0, "weeks_positive": 5.0, "mean_weekly_diff_pct": 1.5385152291, "ci95_low_pct": -2.9814174634, "ci95_high_pct": 6.0584479215, "t_test_p": 0.4551095069}, {"cards": "Rated 82+", "signal": "Below own 7-day average", "weeks": 9.0, "weeks_positive": 0.0, "mean_weekly_diff_pct": -14.6736074169, "ci95_low_pct": -20.6670728172, "ci95_high_pct": -8.6801420166, "t_test_p": 0.0004838223}, {"cards": "Bronze & silver (<75)", "signal": "Below LightGBM fair value", "weeks": 9.0, "weeks_positive": 8.0, "mean_weekly_diff_pct": 5.4487024942, "ci95_low_pct": 1.7434324377, "ci95_high_pct": 9.1539725507, "t_test_p": 0.0094853081}, {"cards": "Bronze & silver (<75)", "signal": "Below baseline fair value", "weeks": 9.0, "weeks_positive": 6.0, "mean_weekly_diff_pct": 5.3369933499, "ci95_low_pct": -2.8228121629, "ci95_high_pct": 13.4967988626, "t_test_p": 0.1699197646}, {"cards": "Bronze & silver (<75)", "signal": "Below own 7-day average", "weeks": 9.0, "weeks_positive": 7.0, "mean_weekly_diff_pct": 10.1545962999, "ci95_low_pct": -1.6403192092, "ci95_high_pct": 21.949511809, "t_test_p": 0.0823691776}], "es_day": [{"series": "Icons & Heroes: raw", "day": -3, "mean_pct": -2.0825245559, "ci95_low": -3.5151533602, "ci95_high": -0.7431333857}, {"series": "Base gold 82+ (comparison): raw", "day": -3, "mean_pct": 1.2610302892, "ci95_low": -0.303637073, "ci95_high": 2.9600105839}, {"series": "Icons & Heroes: DiD", "day": -3, "mean_pct": -3.3435548452, "ci95_low": -4.775470682, "ci95_high": -1.9079677432}, {"series": "Icons & Heroes: raw", "day": -2, "mean_pct": -2.5591076541, "ci95_low": -5.219597874, "ci95_high": -0.5730357246}, {"series": "Base gold 82+ (comparison): raw", "day": -2, "mean_pct": 5.6406702252, "ci95_low": 3.3480422471, "ci95_high": 8.8364471151}, {"series": "Icons & Heroes: DiD", "day": -2, "mean_pct": -8.1997778793, "ci95_low": -11.0333080803, "ci95_high": -5.7373711839}, {"series": "Icons & Heroes: raw", "day": -1, "mean_pct": -3.1145540136, "ci95_low": -6.2008966846, "ci95_high": -0.4276360974}, {"series": "Base gold 82+ (comparison): raw", "day": -1, "mean_pct": -0.8183330284, "ci95_low": -4.6220269676, "ci95_high": 2.9569224194}, {"series": "Icons & Heroes: DiD", "day": -1, "mean_pct": -2.2962209852, "ci95_low": -7.9490226332, "ci95_high": 2.8771460787}, {"series": "Icons & Heroes: raw", "day": 0, "mean_pct": -2.2950524621, "ci95_low": -7.1301224564, "ci95_high": 1.5859391745}, {"series": "Base gold 82+ (comparison): raw", "day": 0, "mean_pct": -2.9290113416, "ci95_low": -7.1580601897, "ci95_high": 1.7763661148}, {"series": "Icons & Heroes: DiD", "day": 0, "mean_pct": 0.6339588795, "ci95_low": -5.1881816138, "ci95_high": 6.1837197773}, {"series": "Icons & Heroes: raw", "day": 1, "mean_pct": -6.7250852848, "ci95_low": -16.0153298778, "ci95_high": 0.7073916823}, {"series": "Base gold 82+ (comparison): raw", "day": 1, "mean_pct": -6.0515966704, "ci95_low": -12.163024195, "ci95_high": -0.0304464241}, {"series": "Icons & Heroes: DiD", "day": 1, "mean_pct": -0.6734886144, "ci95_low": -8.9249302875, "ci95_high": 6.3135482354}, {"series": "Icons & Heroes: raw", "day": 2, "mean_pct": -8.6078306398, "ci95_low": -18.7456572158, "ci95_high": -0.476397028}, {"series": "Base gold 82+ (comparison): raw", "day": 2, "mean_pct": -6.2676679369, "ci95_low": -11.8782326095, "ci95_high": 0.1137187042}, {"series": "Icons & Heroes: DiD", "day": 2, "mean_pct": -2.3401627029, "ci95_low": -13.0819997256, "ci95_high": 7.2145482836}, {"series": "Icons & Heroes: raw", "day": 3, "mean_pct": -9.628811651, "ci95_low": -20.2466787811, "ci95_high": -0.8868166606}, {"series": "Base gold 82+ (comparison): raw", "day": 3, "mean_pct": -5.1627260683, "ci95_low": -11.1381509251, "ci95_high": 0.8971216958}, {"series": "Icons & Heroes: DiD", "day": 3, "mean_pct": -4.4660855827, "ci95_low": -15.5505319383, "ci95_high": 5.6138020903}, {"series": "Older promo cards: raw", "day": -3, "mean_pct": -3.19644038, "ci95_low": -5.1258112172, "ci95_high": -1.844424102}, {"series": "Older promo cards: DiD", "day": -3, "mean_pct": -4.4574706692, "ci95_low": -6.5584460065, "ci95_high": -2.5656405268}, {"series": "Older promo cards: raw", "day": -2, "mean_pct": -4.3153233794, "ci95_low": -9.4793377838, "ci95_high": -0.6677211625}, {"series": "Older promo cards: DiD", "day": -2, "mean_pct": -9.9559936045, "ci95_low": -14.2183262969, "ci95_high": -6.3793448228}, {"series": "Older promo cards: raw", "day": -1, "mean_pct": -7.6705588159, "ci95_low": -16.7943613596, "ci95_high": -1.894082418}, {"series": "Older promo cards: DiD", "day": -1, "mean_pct": -6.8522257874, "ci95_low": -14.9001674673, "ci95_high": -0.4075084611}, {"series": "Older promo cards: raw", "day": 0, "mean_pct": -9.0418214389, "ci95_low": -17.1441451983, "ci95_high": -2.2827920804}, {"series": "Older promo cards: DiD", "day": 0, "mean_pct": -6.1128100973, "ci95_low": -14.392758743, "ci95_high": 1.3822979644}, {"series": "Older promo cards: raw", "day": 1, "mean_pct": -14.2960044766, "ci95_low": -25.269321576, "ci95_high": -4.6660679842}, {"series": "Older promo cards: DiD", "day": 1, "mean_pct": -8.2444078062, "ci95_low": -21.9731715349, "ci95_high": 3.0131105217}, {"series": "Older promo cards: raw", "day": 2, "mean_pct": -14.5343339846, "ci95_low": -25.8956385841, "ci95_high": -5.1959304032}, {"series": "Older promo cards: DiD", "day": 2, "mean_pct": -8.2666660478, "ci95_low": -22.2026537946, "ci95_high": 3.7821470715}, {"series": "Older promo cards: raw", "day": 3, "mean_pct": -14.2018533221, "ci95_low": -25.8366620484, "ci95_high": -4.6826722023}, {"series": "Older promo cards: DiD", "day": 3, "mean_pct": -9.0391272538, "ci95_low": -22.7679311737, "ci95_high": 2.6156919056}], "es_event": [{"event_date": "2026-10-02", "event": "Destined for Glory wk 2", "group": "Icons & Heroes", "did_day3_pct": 9.8603865456}, {"event_date": "2026-10-09", "event": "Future Stars", "group": "Icons & Heroes", "did_day3_pct": 3.4343008474}, {"event_date": "2026-10-16", "event": "Future Stars wk 2", "group": "Icons & Heroes", "did_day3_pct": 17.3108421087}, {"event_date": "2026-10-23", "event": "Ultimate Scream", "group": "Icons & Heroes", "did_day3_pct": -4.9686768039}, {"event_date": "2026-10-30", "event": "Ultimate Scream wk 2", "group": "Icons & Heroes", "did_day3_pct": 3.9600913964}, {"event_date": "2026-11-06", "event": "Road to the Knockouts", "group": "Icons & Heroes", "did_day3_pct": -6.621685786}, {"event_date": "2026-11-13", "event": "Hall of FUT Unleashed", "group": "Icons & Heroes", "did_day3_pct": -16.2495989723}, {"event_date": "2026-11-20", "event": "Thunderstruck", "group": "Icons & Heroes", "did_day3_pct": -24.138309243}, {"event_date": "2026-11-27", "event": "Thunderstruck wk 2", "group": "Icons & Heroes", "did_day3_pct": -40.5594440993}, {"event_date": "2026-12-04", "event": "PL Barclaysmen", "group": "Icons & Heroes", "did_day3_pct": 13.3112381793}, {"event_date": "2026-10-02", "event": "Destined for Glory wk 2", "group": "Older promo cards", "did_day3_pct": -17.2270891773}, {"event_date": "2026-10-09", "event": "Future Stars", "group": "Older promo cards", "did_day3_pct": -6.7549593605}, {"event_date": "2026-10-16", "event": "Future Stars wk 2", "group": "Older promo cards", "did_day3_pct": 9.4835721696}, {"event_date": "2026-10-23", "event": "Ultimate Scream", "group": "Older promo cards", "did_day3_pct": -8.084740888}, {"event_date": "2026-10-30", "event": "Ultimate Scream wk 2", "group": "Older promo cards", "did_day3_pct": 2.2346978047}, {"event_date": "2026-11-06", "event": "Road to the Knockouts", "group": "Older promo cards", "did_day3_pct": -2.7529073313}, {"event_date": "2026-11-13", "event": "Hall of FUT Unleashed", "group": "Older promo cards", "did_day3_pct": -19.7444862441}, {"event_date": "2026-11-20", "event": "Thunderstruck", "group": "Older promo cards", "did_day3_pct": -59.8758744209}, {"event_date": "2026-11-27", "event": "Thunderstruck wk 2", "group": "Older promo cards", "did_day3_pct": -13.0876334837}, {"event_date": "2026-12-04", "event": "PL Barclaysmen", "group": "Older promo cards", "did_day3_pct": 25.4181483934}], "es_tests": {"Icons & Heroes": {"mean": -4.46608558271618, "n_neg": 5, "p": 0.4562863402068361, "min": -40.55944409929434, "max": 17.310842108696207}, "Older promo cards": {"mean": -9.03912725381854, "n_neg": 7, "p": 0.23242314497478375, "min": -59.8758744209153, "max": 25.418148393432684}}, "ts": [{"group": "Icons & Heroes", "day": -7, "futbin_fc26": 19.8, "futbin_fc27": 37.2, "ours_median": 35.4052116297, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": -6, "futbin_fc26": 20.8, "futbin_fc27": 27.6, "ours_median": 26.3916788449, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": -5, "futbin_fc26": 19.1, "futbin_fc27": 16.1, "ours_median": 16.8167652538, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": -4, "futbin_fc26": 13.2, "futbin_fc27": 7.3, "ours_median": 7.8887418034, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": -3, "futbin_fc26": 8.0, "futbin_fc27": 3.3, "ours_median": 3.4146258096, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": -2, "futbin_fc26": 5.8, "futbin_fc27": 1.9, "ours_median": 1.2405488585, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": -1, "futbin_fc26": 0.0, "futbin_fc27": 0.0, "ours_median": 0.0, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 0, "futbin_fc26": -8.6, "futbin_fc27": 0.3, "ours_median": -0.0435789498, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 1, "futbin_fc26": -17.8, "futbin_fc27": -7.5, "ours_median": -6.7500386863, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 2, "futbin_fc26": -17.4, "futbin_fc27": -6.6, "ours_median": -5.9803087208, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 3, "futbin_fc26": -17.6, "futbin_fc27": -6.3, "ours_median": -6.5375710377, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 4, "futbin_fc26": -17.2, "futbin_fc27": -11.7, "ours_median": -11.3091947669, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 5, "futbin_fc26": -14.2, "futbin_fc27": -16.4, "ours_median": -16.0951444468, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 6, "futbin_fc26": -12.2, "futbin_fc27": -18.4, "ours_median": -18.2457873175, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 7, "futbin_fc26": -10.4, "futbin_fc27": -22.6, "ours_median": -22.5981465593, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 8, "futbin_fc26": -8.8, "futbin_fc27": -37.4, "ours_median": -38.7300405009, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 9, "futbin_fc26": -7.9, "futbin_fc27": -40.0, "ours_median": -42.1550414974, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 10, "futbin_fc26": -7.0, "futbin_fc27": -39.3, "ours_median": -40.2448285075, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 11, "futbin_fc26": -8.2, "futbin_fc27": -41.2, "ours_median": -42.0380832249, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 12, "futbin_fc26": -7.0, "futbin_fc27": -39.8, "ours_median": -40.7116635248, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 13, "futbin_fc26": -5.9, "futbin_fc27": -39.4, "ours_median": -40.7986033276, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 14, "futbin_fc26": -6.6, "futbin_fc27": -39.8, "ours_median": -41.3760448613, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 15, "futbin_fc26": -12.6, "futbin_fc27": -43.4, "ours_median": -44.8154883564, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 16, "futbin_fc26": -14.8, "futbin_fc27": -42.5, "ours_median": -44.4661106888, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 17, "futbin_fc26": -17.4, "futbin_fc27": -42.1, "ours_median": -43.974000918, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 18, "futbin_fc26": -20.6, "futbin_fc27": -42.9, "ours_median": -44.6752792264, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 19, "futbin_fc26": -20.3, "futbin_fc27": -42.7, "ours_median": -43.6068491908, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 20, "futbin_fc26": -20.9, "futbin_fc27": -43.0, "ours_median": -43.7916042256, "n_cards": 459.0}, {"group": "Icons & Heroes", "day": 21, "futbin_fc26": -25.6, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Icons & Heroes", "day": 22, "futbin_fc26": -39.2, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Icons & Heroes", "day": 23, "futbin_fc26": -37.1, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Icons & Heroes", "day": 24, "futbin_fc26": -35.0, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Icons & Heroes", "day": 25, "futbin_fc26": -35.1, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Icons & Heroes", "day": 26, "futbin_fc26": -35.6, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Icons & Heroes", "day": 27, "futbin_fc26": -38.5, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Icons & Heroes", "day": 28, "futbin_fc26": -40.4, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Older promo cards", "day": -7, "futbin_fc26": 4.7, "futbin_fc27": 22.6, "ours_median": 25.775020016, "n_cards": 315.0}, {"group": "Older promo cards", "day": -6, "futbin_fc26": 5.1, "futbin_fc27": 13.6, "ours_median": 13.8351709771, "n_cards": 315.0}, {"group": "Older promo cards", "day": -5, "futbin_fc26": 5.1, "futbin_fc27": 7.5, "ours_median": 9.4181506523, "n_cards": 315.0}, {"group": "Older promo cards", "day": -4, "futbin_fc26": 3.1, "futbin_fc27": 2.2, "ours_median": 3.6503128187, "n_cards": 315.0}, {"group": "Older promo cards", "day": -3, "futbin_fc26": 2.2, "futbin_fc27": 0.4, "ours_median": 0.8174633913, "n_cards": 315.0}, {"group": "Older promo cards", "day": -2, "futbin_fc26": 2.3, "futbin_fc27": 1.5, "ours_median": 1.5595535396, "n_cards": 315.0}, {"group": "Older promo cards", "day": -1, "futbin_fc26": 0.0, "futbin_fc27": 0.0, "ours_median": 0.0, "n_cards": 315.0}, {"group": "Older promo cards", "day": 0, "futbin_fc26": -10.6, "futbin_fc27": -6.4, "ours_median": -4.8773972969, "n_cards": 315.0}, {"group": "Older promo cards", "day": 1, "futbin_fc26": -14.9, "futbin_fc27": -43.7, "ours_median": -32.3759561902, "n_cards": 315.0}, {"group": "Older promo cards", "day": 2, "futbin_fc26": -13.7, "futbin_fc27": -43.0, "ours_median": -34.7494654643, "n_cards": 315.0}, {"group": "Older promo cards", "day": 3, "futbin_fc26": -13.4, "futbin_fc27": -42.8, "ours_median": -35.8863628495, "n_cards": 315.0}, {"group": "Older promo cards", "day": 4, "futbin_fc26": -12.7, "futbin_fc27": -44.1, "ours_median": -37.0743745242, "n_cards": 315.0}, {"group": "Older promo cards", "day": 5, "futbin_fc26": -7.0, "futbin_fc27": -44.7, "ours_median": -37.6249297938, "n_cards": 315.0}, {"group": "Older promo cards", "day": 6, "futbin_fc26": -2.4, "futbin_fc27": -45.3, "ours_median": -37.8540945116, "n_cards": 315.0}, {"group": "Older promo cards", "day": 7, "futbin_fc26": -3.0, "futbin_fc27": -47.6, "ours_median": -41.3397511036, "n_cards": 315.0}, {"group": "Older promo cards", "day": 8, "futbin_fc26": -7.5, "futbin_fc27": -48.6, "ours_median": -42.441238125, "n_cards": 315.0}, {"group": "Older promo cards", "day": 9, "futbin_fc26": -6.4, "futbin_fc27": -47.8, "ours_median": -42.2189375323, "n_cards": 315.0}, {"group": "Older promo cards", "day": 10, "futbin_fc26": -4.7, "futbin_fc27": -46.8, "ours_median": -40.9397530455, "n_cards": 315.0}, {"group": "Older promo cards", "day": 11, "futbin_fc26": -4.1, "futbin_fc27": -47.7, "ours_median": -43.3325515198, "n_cards": 315.0}, {"group": "Older promo cards", "day": 12, "futbin_fc26": -2.1, "futbin_fc27": -47.7, "ours_median": -42.3754103253, "n_cards": 315.0}, {"group": "Older promo cards", "day": 13, "futbin_fc26": -0.3, "futbin_fc27": -48.3, "ours_median": -43.6159154437, "n_cards": 315.0}, {"group": "Older promo cards", "day": 14, "futbin_fc26": -1.3, "futbin_fc27": -48.4, "ours_median": -44.8922159059, "n_cards": 315.0}, {"group": "Older promo cards", "day": 15, "futbin_fc26": -5.9, "futbin_fc27": -48.7, "ours_median": -44.7020772595, "n_cards": 315.0}, {"group": "Older promo cards", "day": 16, "futbin_fc26": -7.3, "futbin_fc27": -47.0, "ours_median": -43.5072085409, "n_cards": 315.0}, {"group": "Older promo cards", "day": 17, "futbin_fc26": -8.2, "futbin_fc27": -45.6, "ours_median": -40.7819988039, "n_cards": 315.0}, {"group": "Older promo cards", "day": 18, "futbin_fc26": -8.7, "futbin_fc27": -45.6, "ours_median": -40.4335938445, "n_cards": 315.0}, {"group": "Older promo cards", "day": 19, "futbin_fc26": -7.5, "futbin_fc27": -44.5, "ours_median": -39.3033639422, "n_cards": 315.0}, {"group": "Older promo cards", "day": 20, "futbin_fc26": -9.4, "futbin_fc27": -45.0, "ours_median": -40.8273649657, "n_cards": 315.0}, {"group": "Older promo cards", "day": 21, "futbin_fc26": -22.1, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Older promo cards", "day": 22, "futbin_fc26": -29.8, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Older promo cards", "day": 23, "futbin_fc26": -27.6, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Older promo cards", "day": 24, "futbin_fc26": -26.2, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Older promo cards", "day": 25, "futbin_fc26": -26.2, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Older promo cards", "day": 26, "futbin_fc26": -26.4, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Older promo cards", "day": 27, "futbin_fc26": -27.6, "futbin_fc27": null, "ours_median": null, "n_cards": null}, {"group": "Older promo cards", "day": 28, "futbin_fc26": -28.2, "futbin_fc27": null, "ours_median": null, "n_cards": null}], "ts_summary": [{"group": "Icons & Heroes", "day": 1, "fc27_ours": -6.7500386863, "ci95_low": -8.3835871101, "ci95_high": -5.3017010148, "fc26_futbin": -17.8}, {"group": "Icons & Heroes", "day": 3, "fc27_ours": -6.5375710377, "ci95_low": -7.6139694418, "ci95_high": -5.7874135068, "fc26_futbin": -17.6}, {"group": "Icons & Heroes", "day": 7, "fc27_ours": -22.5981465593, "ci95_low": -24.1030665294, "ci95_high": -21.1344158773, "fc26_futbin": -10.4}, {"group": "Icons & Heroes", "day": 14, "fc27_ours": -41.3760448613, "ci95_low": -42.7375996517, "ci95_high": -38.5917389485, "fc26_futbin": -6.6}, {"group": "Icons & Heroes", "day": 20, "fc27_ours": -43.7916042256, "ci95_low": -45.495077212, "ci95_high": -41.4521365112, "fc26_futbin": -20.9}, {"group": "Older promo cards", "day": 1, "fc27_ours": -32.3759561902, "ci95_low": -39.67046897, "ci95_high": -25.9184622539, "fc26_futbin": -14.9}, {"group": "Older promo cards", "day": 3, "fc27_ours": -35.8863628495, "ci95_low": -39.6101986811, "ci95_high": -30.0495343057, "fc26_futbin": -13.4}, {"group": "Older promo cards", "day": 7, "fc27_ours": -41.3397511036, "ci95_low": -44.7500715249, "ci95_high": -37.5019491658, "fc26_futbin": -3.0}, {"group": "Older promo cards", "day": 14, "fc27_ours": -44.8922159059, "ci95_low": -46.9770882703, "ci95_high": -41.0295515328, "fc26_futbin": -1.3}, {"group": "Older promo cards", "day": 20, "fc27_ours": -40.8273649657, "ci95_low": -44.2355543268, "ci95_high": -37.6224160128, "fc26_futbin": -9.4}]};
+const state = { metric: "median_abs_pct_err", under: "All cards", group: "Icons & Heroes" };
+const COMPARISON = "Base gold 82+ (comparison)";
+const MINUS = "\u2212";
+
+// ---------- formatting & theme ----------
+const num = (x, d = 1) => (x == null ? "–" : x.toFixed(d).replace("-", MINUS));
+const sgn = (x, d = 1) => (x == null ? "–" : (x > 0 ? "+" : "") + num(x, d));
+const shortDate = s => new Date(s + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+function theme() {
+  const cs = getComputedStyle(document.querySelector(".viz-root"));
+  const v = n => cs.getPropertyValue(n).trim();
+  return { surface: v("--surface"), t1: v("--text-1"), t2: v("--text-2"), grid: v("--grid"), axis: v("--axis"),
+           s1: v("--s1"), s2: v("--s2"), s3: v("--s3"), neg: v("--neg"), neutral: v("--neutral") };
+}
+function rgba(hex, a) {
+  const h = hex.replace("#", ""); const n = parseInt(h, 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+function layout(t, extra = {}) {
+  const axis = { gridcolor: t.grid, linecolor: t.axis, zeroline: false, tickfont: { color: t.t2 }, title: { font: { color: t.t2, size: 12 } } };
+  return Object.assign({
+    paper_bgcolor: t.surface, plot_bgcolor: t.surface,
+    font: { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', color: t.t2, size: 12 },
+    margin: { l: 58, r: 20, t: 64, b: 48 },
+    // legend sits above the plot area (anchored at its bottom edge), never over the data
+    legend: { orientation: "h", x: 0, xanchor: "left", y: 1.02, yanchor: "bottom", font: { color: t.t2 } },
+    hoverlabel: { bgcolor: t.surface, bordercolor: t.axis, font: { color: t.t1 } },
+    xaxis: Object.assign({}, axis), yaxis: Object.assign({}, axis, { zeroline: true, zerolinecolor: t.axis }),
+  }, extra);
+}
+const CFG = { responsive: true, displayModeBar: false };
+function table(id, cols, rows) {
+  const head = "<tr>" + cols.map(c => `<th>${c[0]}</th>`).join("") + "</tr>";
+  const body = rows.map(r => "<tr>" + cols.map(c => `<td>${c[1](r)}</td>`).join("") + "</tr>").join("");
+  document.getElementById(id).innerHTML = `<table>${head}${body}</table>`;
+}
+function errBars(rows, mid, lo, hi, color) {
+  return { type: "data", symmetric: false, array: rows.map(r => r[hi] - r[mid]), arrayminus: rows.map(r => r[mid] - r[lo]),
+           color, thickness: 1.5, width: 3 };
+}
+function dayTicks() {
+  return { tickvals: [-3, -2, -1, 0, 1, 2, 3], ticktext: ["Tue −3", "Wed −2", "Thu −1", "Fri 0", "Sat +1", "Sun +2", "Mon +3"] };
+}
+
+// ---------- headline tiles ----------
+function tiles() {
+  const k = D.kpi;
+  document.getElementById("h-ncards").textContent = k.n_cards.toLocaleString("en-US");
+  document.getElementById("k1").textContent = num(k.lgbm_err) + "%";
+  document.getElementById("k1n").textContent = `LightGBM vs ${num(k.base_err)}% for the best simple baseline (R² ${num(k.lgbm_r2, 3)})`;
+  document.getElementById("k2").textContent = `${k.weeks_won} of ${k.weeks}`;
+  document.getElementById("k2n").textContent = `median error ${num(k.mean_edge)} points lower on average`;
+  document.getElementById("k3").textContent = `${num(k.drop_min, 0)}% to ${num(k.drop_max, 0)}%`;
+  document.getElementById("k4").textContent = `${num(k.ts_fc27, 0)}% vs ${num(k.ts_fc26, 0)}%`;
+  document.getElementById("k4n").textContent = "FC 27 vs FC 26: roughly twice the drop, no recovery";
+}
+
+// ---------- 1a. weekly accuracy ----------
+const MODEL_ORDER = ["LightGBM", "Ridge regression", "Baseline (rating × card family)"];
+const MODEL_SHORT = { "LightGBM": "LightGBM", "Ridge regression": "Ridge", "Baseline (rating × card family)": "Baseline" };
+function chartModels(t) {
+  const m = state.metric, isErr = m === "median_abs_pct_err";
+  const colors = [t.s1, t.s2, t.s3];
+  const traces = MODEL_ORDER.map((name, i) => {
+    const rows = D.models.filter(r => r.model === name);
+    return { x: rows.map(r => r.date), y: rows.map(r => r[m]), name, mode: "lines+markers", type: "scatter",
+             line: { color: colors[i], width: 2 }, marker: { size: 8, color: colors[i], line: { color: t.surface, width: 2 } },
+             hovertemplate: `${name}: %{y:${isErr ? ".1f" : ".3f"}}${isErr ? "%" : ""}<extra></extra>` };
+  });
+  // direct labels at the line ends, nudged apart so they never collide
+  const ends = traces.map((tr, i) => ({ y: tr.y[tr.y.length - 1], x: tr.x[tr.x.length - 1], name: MODEL_SHORT[MODEL_ORDER[i]] }));
+  const all = traces.flatMap(tr => tr.y), span = Math.max(...all) - Math.min(...all), gap = span * 0.08;
+  ends.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < gap) ends[i].ly = (ends[i - 1].ly ?? ends[i - 1].y) + gap;
+  const ann = ends.map(e => ({ x: e.x, y: e.ly ?? e.y, text: e.name, xanchor: "left", xshift: 10, showarrow: false, font: { color: t.t1, size: 12 } }));
+  Plotly.react("c-models", traces, layout(t, {
+    hovermode: "x unified", showlegend: true, annotations: ann, margin: { l: 58, r: 80, t: 64, b: 48 },
+    yaxis: Object.assign(layout(t).yaxis, { title: { text: isErr ? "Median absolute % error (lower is better)" : "R² (higher is better)" }, zeroline: false }),
+    xaxis: Object.assign(layout(t).xaxis, { type: "date", tickformat: "%b %d" }),
+  }), CFG);
+  const k = D.kpi;
+  document.getElementById("f-models").textContent =
+    `LightGBM had the lowest error in ${k.weeks_won} of ${k.weeks} weekly snapshots, ${num(k.mean_edge)} percentage points below the best baseline on average.`;
+  const wide = {};
+  D.models.forEach(r => { (wide[r.date] ??= { date: r.date, n: r.n_cards })[r.model] = r; });
+  table("t-models", [["Thursday", r => shortDate(r.date)], ["Cards", r => r.n.toLocaleString("en-US")]]
+    .concat(MODEL_ORDER.flatMap(name => [[`${MODEL_SHORT[name]} error %`, r => num(r[name]?.median_abs_pct_err)],
+                                          [`${MODEL_SHORT[name]} R²`, r => num(r[name]?.R2, 3)]])), Object.values(wide));
+}
+
+// ---------- 1b. SHAP ----------
+function chartShap(t) {
+  const rows = [...D.shap].reverse();
+  Plotly.react("c-shap", [{ type: "bar", orientation: "h", x: rows.map(r => r.value), y: rows.map(r => r.feature),
+    marker: { color: t.s1 }, hovertemplate: "%{y}: %{x:.3f} log points<extra></extra>" }],
+    layout(t, { margin: { l: 170, r: 20, t: 10, b: 48 }, bargap: 0.35,
+      xaxis: Object.assign(layout(t).xaxis, { title: { text: "Average effect on log price (mean |SHAP|)" } }),
+      yaxis: Object.assign(layout(t).yaxis, { zeroline: false, gridcolor: "rgba(0,0,0,0)" }) }), CFG);
+  table("t-shap", [["Feature", r => r.feature], ["Mean |SHAP| (log points)", r => num(r.value, 3)]], D.shap);
+}
+
+// ---------- 1c. underpriced ----------
+const SIG_ORDER = ["Below LightGBM fair value", "Below baseline fair value", "Below own 7-day average"];
+function chartUnder(t) {
+  const colors = { [SIG_ORDER[0]]: t.s1, [SIG_ORDER[1]]: t.s3, [SIG_ORDER[2]]: t.s2 };
+  const offsetH = { [SIG_ORDER[0]]: -16, [SIG_ORDER[1]]: 0, [SIG_ORDER[2]]: 16 };   // side by side within each week
+  const traces = SIG_ORDER.map(sig => {
+    const rows = D.under.filter(r => r.cards === state.under && r.signal === sig);
+    const x = rows.map(r => new Date(new Date(r.date + "T00:00:00").getTime() + offsetH[sig] * 3600e3));
+    return { x, y: rows.map(r => r.diff_pct), name: sig, mode: "lines+markers", type: "scatter",
+             line: { color: colors[sig], width: 2 }, marker: { size: 8, color: colors[sig], line: { color: t.surface, width: 2 } },
+             error_y: errBars(rows, "diff_pct", "ci95_low_pct", "ci95_high_pct", colors[sig]),
+             customdata: rows.map(r => [shortDate(r.date), r.ci95_low_pct, r.ci95_high_pct, r.n_flagged]),
+             hovertemplate: `%{customdata[0]} · ${sig}<br>gap %{y:+.1f} pts (95% CI %{customdata[1]:.1f} to %{customdata[2]:.1f}), %{customdata[3]} cards flagged<extra></extra>` };
+  });
+  Plotly.react("c-under", traces, layout(t, {
+    hovermode: "closest",
+    yaxis: Object.assign(layout(t).yaxis, { title: { text: "Flagged minus rest, 7-day return (pct points)" } }),
+    xaxis: Object.assign(layout(t).xaxis, { type: "date", tickformat: "%b %d", title: { text: "Week starting (Thursday)" } }),
+  }), CFG);
+  const s = D.under_summary.find(r => r.cards === state.under && r.signal === SIG_ORDER[0]);
+  const verdict = s.ci95_low_pct > 0 ? "a consistent positive gap" : "no reliable gap";
+  document.getElementById("f-under-text").textContent =
+    `${state.under}: cards furthest below LightGBM fair value beat the rest in ${s.weeks_positive} of ${s.weeks} weeks, ` +
+    `${sgn(s.mean_weekly_diff_pct)} points on average (95% CI ${num(s.ci95_low_pct)} to ${num(s.ci95_high_pct)}): ${verdict}. ` +
+    (state.under === "Rated 82+" ? "For playable cards, cards below their own 7-day average kept falling instead of bouncing back." :
+     state.under.startsWith("Bronze") ? "Cheap cards sit near EA's minimum price, where they can mostly only go up." : "");
+  table("t-under", [["Signal", r => r.signal], ["Weeks positive", r => `${r.weeks_positive} / ${r.weeks}`],
+    ["Mean gap (pts)", r => sgn(r.mean_weekly_diff_pct)], ["95% CI", r => `${num(r.ci95_low_pct)} to ${num(r.ci95_high_pct)}`],
+    ["t-test p", r => num(r.t_test_p, 3)]], D.under_summary.filter(r => r.cards === state.under));
+}
+
+// ---------- 2a. event paths ----------
+function chartPaths(t) {
+  const series = [[`${state.group}: raw`, state.group, t.s1], [`${COMPARISON}: raw`, "Base gold 82+ (comparison)", t.neutral]];
+  const traces = [];
+  series.forEach(([key, name, color]) => {
+    const rows = D.es_day.filter(r => r.series === key).sort((a, b) => a.day - b.day);
+    const x = rows.map(r => r.day);
+    traces.push({ x, y: rows.map(r => r.ci95_high), mode: "lines", line: { width: 0 }, hoverinfo: "skip", showlegend: false });
+    traces.push({ x, y: rows.map(r => r.ci95_low), mode: "lines", line: { width: 0 }, fill: "tonexty", fillcolor: rgba(color, 0.15),
+                  hoverinfo: "skip", showlegend: false });
+    traces.push({ x, y: rows.map(r => r.mean_pct), name, mode: "lines+markers", line: { color, width: 2 },
+                  marker: { size: 8, color, line: { color: t.surface, width: 2 } },
+                  customdata: rows.map(r => [r.ci95_low, r.ci95_high]),
+                  hovertemplate: `${name}: %{y:+.1f}% (95% CI %{customdata[0]:.1f} to %{customdata[1]:.1f})<extra></extra>` });
+  });
+  Plotly.react("c-paths", traces, layout(t, {
+    hovermode: "x unified",
+    shapes: [{ type: "line", x0: 0, x1: 0, yref: "paper", y0: 0, y1: 1, line: { color: t.axis, width: 1 } }],
+    xaxis: Object.assign(layout(t).xaxis, dayTicks(), { title: { text: "Day relative to the Friday drop" } }),
+    yaxis: Object.assign(layout(t).yaxis, { title: { text: "Price change since Monday before (%)" } }),
+  }), CFG);
+  const did = D.es_day.filter(r => r.series === `${state.group}: DiD`);
+  const wed = did.find(r => r.day === -2), mon = did.find(r => r.day === 3);
+  const g = D.es_day.find(r => r.series === `${state.group}: raw` && r.day === 3);
+  const c = D.es_day.find(r => r.series === `${COMPARISON}: raw` && r.day === 3);
+  document.getElementById("f-paths").textContent =
+    `${state.group} end the week ${num(g.mean_pct)}% vs ${num(c.mean_pct)}% for base gold 82+. ` +
+    `The clearest gap is mid-week: ${sgn(wed.mean_pct)} points by Wednesday (95% CI ${num(wed.ci95_low)} to ${num(wed.ci95_high)}), ` +
+    `before the drop; by Monday the gap is ${sgn(mon.mean_pct)} points (95% CI ${num(mon.ci95_low)} to ${num(mon.ci95_high)}).`;
+  const rows = [-3, -2, -1, 0, 1, 2, 3].map(day => ({ day,
+    g: D.es_day.find(r => r.series === `${state.group}: raw` && r.day === day),
+    c: D.es_day.find(r => r.series === `${COMPARISON}: raw` && r.day === day),
+    d: D.es_day.find(r => r.series === `${state.group}: DiD` && r.day === day) }));
+  table("t-paths", [["Day", r => sgn(r.day, 0)], [`${state.group} %`, r => num(r.g.mean_pct)], ["Base gold 82+ %", r => num(r.c.mean_pct)],
+    ["Difference (pts)", r => sgn(r.d.mean_pct)], ["95% CI", r => `${num(r.d.ci95_low)} to ${num(r.d.ci95_high)}`]], rows);
+}
+
+// ---------- 2b. per-event DiD ----------
+function chartEvents(t) {
+  const rows = D.es_event.filter(r => r.group === state.group).sort((a, b) => a.event_date.localeCompare(b.event_date));
+  const labels = rows.map(r => `${r.event} (${shortDate(r.event_date)})`);
+  Plotly.react("c-events", [{ type: "bar", orientation: "h", x: rows.map(r => r.did_day3_pct), y: labels,
+    marker: { color: rows.map(r => (r.did_day3_pct >= 0 ? t.s1 : t.neg)) },
+    hovertemplate: "%{y}: %{x:+.1f} pts vs base gold 82+<extra></extra>" }],
+    layout(t, { margin: { l: 210, r: 20, t: 10, b: 48 }, bargap: 0.35,
+      xaxis: Object.assign(layout(t).xaxis, { zeroline: true, zerolinecolor: t.axis, title: { text: "Extra price change by day +3 (pct points)" } }),
+      yaxis: Object.assign(layout(t).yaxis, { autorange: "reversed", zeroline: false, gridcolor: "rgba(0,0,0,0)" }) }), CFG);
+  const test = D.es_tests[state.group];
+  document.getElementById("f-events").textContent =
+    `Average ${sgn(test.mean)} points across 10 promos, ${test.n_neg} of 10 negative (t-test p = ${num(test.p, 2)}): ` +
+    `the effect depends heavily on the promo, from ${num(test.min)} to ${sgn(test.max)} points.`;
+  table("t-events", [["Promo", (r, i) => r.event], ["Friday", r => shortDate(r.event_date)], ["Difference by day +3 (pts)", r => sgn(r.did_day3_pct)]], rows);
+}
+
+// ---------- 2c. Thunderstruck ----------
+function chartTs(t) {
+  const rows = D.ts.filter(r => r.group === state.group).sort((a, b) => a.day - b.day);
+  const fc27 = rows.filter(r => r.ours_median != null), fb = rows.filter(r => r.futbin_fc27 != null);
+  const ci = D.ts_summary.filter(r => r.group === state.group);
+  const traces = [
+    { x: rows.map(r => r.day), y: rows.map(r => r.futbin_fc26), name: "FC 26 (FUTBIN)", mode: "lines", line: { color: t.neutral, width: 2 },
+      hovertemplate: "FC 26: %{y:+.1f}%<extra></extra>" },
+    { x: fb.map(r => r.day), y: fb.map(r => r.futbin_fc27), name: "FC 27 (FUTBIN)", mode: "lines", line: { color: t.s2, width: 2, dash: "dash" },
+      hovertemplate: "FC 27, FUTBIN: %{y:+.1f}%<extra></extra>" },
+    { x: fc27.map(r => r.day), y: fc27.map(r => r.ours_median), name: "FC 27 (this project)", mode: "lines", line: { color: t.s1, width: 2 },
+      hovertemplate: "FC 27, this project: %{y:+.1f}%<extra></extra>" },
+    { x: ci.map(r => r.day), y: ci.map(r => r.fc27_ours), mode: "markers", showlegend: false, marker: { size: 8, color: t.s1, line: { color: t.surface, width: 2 } },
+      error_y: errBars(ci, "fc27_ours", "ci95_low", "ci95_high", t.s1), hoverinfo: "skip" },
+  ];
+  const marks = [[0, "Thunderstruck wk 1"], [7, "Thunderstruck wk 2"], [14, "PL Barclaysmen"]];
+  Plotly.react("c-ts", traces, layout(t, {
+    hovermode: "x unified",
+    shapes: marks.map(([x]) => ({ type: "line", x0: x, x1: x, yref: "paper", y0: 0, y1: 1, line: { color: t.axis, width: 1 } })),
+    annotations: marks.map(([x, txt]) => ({ x, yref: "paper", y: 0.99, text: txt, xanchor: "left", xshift: 4, yanchor: "top", showarrow: false, font: { size: 11, color: t.t2 } })),
+    xaxis: Object.assign(layout(t).xaxis, { title: { text: "Days since release (day 0 = Nov 20, 2026, and the FC 26 equivalent)" } }),
+    yaxis: Object.assign(layout(t).yaxis, { title: { text: "Price change since day before release (%)" } }),
+  }), CFG);
+  const d20 = ci.find(r => r.day === 20);
+  document.getElementById("f-ts").textContent =
+    `By day +20, ${state.group} were ${num(d20.fc27_ours)}% in FC 27 (95% CI ${num(d20.ci95_low)} to ${num(d20.ci95_high)}) vs ${num(d20.fc26_futbin)}% in FC 26. ` +
+    `This project's FC 27 line tracks FUTBIN's own FC 27 numbers closely, which checks the price data.`;
+  table("t-ts", [["Day", r => sgn(r.day, 0)], ["FC 27, this project %", r => num(r.fc27_ours)], ["95% CI", r => `${num(r.ci95_low)} to ${num(r.ci95_high)}`],
+    ["FC 26 (FUTBIN) %", r => num(r.fc26_futbin)]], ci);
+}
+
+// ---------- wiring ----------
+function renderAll() {
+  const t = theme();
+  chartModels(t); chartShap(t); chartUnder(t); chartPaths(t); chartEvents(t); chartTs(t);
+}
+function bindSeg(id, key, charts) {
+  document.querySelectorAll(`#${id} button`).forEach(btn => btn.addEventListener("click", () => {
+    state[key] = btn.dataset.v;
+    document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    const t = theme(); charts.forEach(fn => fn(t));
+  }));
+}
+tiles();
+renderAll();
+bindSeg("f-metric", "metric", [chartModels]);
+bindSeg("f-under", "under", [chartUnder]);
+bindSeg("f-group", "group", [chartPaths, chartEvents, chartTs]);
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", renderAll);
+</script>
+</body>
+</html>
