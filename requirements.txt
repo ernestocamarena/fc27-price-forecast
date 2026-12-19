@@ -1,14 +1,22 @@
-# This is a requirements file for project. Packages listed here are installed using pip.
-requests
-beautifulsoup4
-playwright
-tenacity
-pandas
-pyarrow
-numpy
-scikit-learn
-lightgbm
-optuna
-shap
-matplotlib
-jupyter
+# Python 3.13. Install with:  pip install -r requirements.txt
+# Versions pinned to the ones the published results were produced with.
+
+# Data collection (FUTBIN scraper; currently disabled, see README)
+requests==2.34.2
+beautifulsoup4==4.15.0
+tenacity==9.2.1
+
+# Data handling
+pandas==3.1.2
+pyarrow==26.0.1
+numpy==2.5.5
+
+# Modeling and statistics
+scikit-learn==1.9.1
+lightgbm==4.7.0
+shap==0.54.1
+scipy==1.18.1
+
+# Charts and notebooks
+matplotlib==3.11.2
+jupyter==1.1.1
