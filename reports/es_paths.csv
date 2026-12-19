@@ -1,0 +1,211 @@
+event_date,event,group,day,mean_ret_pct,n_cards
+2026-10-02,Destined for Glory wk 2,Base gold 82+ (comparison),-3,0.7684377854857819,445
+2026-10-02,Destined for Glory wk 2,Base gold 82+ (comparison),-2,0.9468545654046011,445
+2026-10-02,Destined for Glory wk 2,Base gold 82+ (comparison),-1,-7.259239562198949,445
+2026-10-02,Destined for Glory wk 2,Base gold 82+ (comparison),0,-8.472001161837014,445
+2026-10-02,Destined for Glory wk 2,Base gold 82+ (comparison),1,-8.440973412881192,445
+2026-10-02,Destined for Glory wk 2,Base gold 82+ (comparison),2,-12.093760869509373,445
+2026-10-02,Destined for Glory wk 2,Base gold 82+ (comparison),3,-11.78878898891319,445
+2026-10-02,Destined for Glory wk 2,Icons & Heroes,-3,-0.382721135143259,444
+2026-10-02,Destined for Glory wk 2,Icons & Heroes,-2,-2.652932034619019,442
+2026-10-02,Destined for Glory wk 2,Icons & Heroes,-1,-4.952631689603997,443
+2026-10-02,Destined for Glory wk 2,Icons & Heroes,0,-3.0011113200731456,443
+2026-10-02,Destined for Glory wk 2,Icons & Heroes,1,-4.481117771980466,443
+2026-10-02,Destined for Glory wk 2,Icons & Heroes,2,-3.0305153899361574,444
+2026-10-02,Destined for Glory wk 2,Icons & Heroes,3,-1.9493676937727944,443
+2026-10-02,Destined for Glory wk 2,Older promo cards,-3,-2.796762192080988,122
+2026-10-02,Destined for Glory wk 2,Older promo cards,-2,-7.113511288671241,122
+2026-10-02,Destined for Glory wk 2,Older promo cards,-1,-12.809836212319144,121
+2026-10-02,Destined for Glory wk 2,Older promo cards,0,-13.541142937734314,122
+2026-10-02,Destined for Glory wk 2,Older promo cards,1,-12.264145597425797,121
+2026-10-02,Destined for Glory wk 2,Older promo cards,2,-9.94129272465979,121
+2026-10-02,Destined for Glory wk 2,Older promo cards,3,-7.444950041494308,120
+2026-10-09,Future Stars,Base gold 82+ (comparison),-3,4.226064747772457,445
+2026-10-09,Future Stars,Base gold 82+ (comparison),-2,17.40854090568063,445
+2026-10-09,Future Stars,Base gold 82+ (comparison),-1,9.245724994165915,445
+2026-10-09,Future Stars,Base gold 82+ (comparison),0,5.582767533566933,445
+2026-10-09,Future Stars,Base gold 82+ (comparison),1,3.61055744931127,445
+2026-10-09,Future Stars,Base gold 82+ (comparison),2,1.9676145524583928,445
+2026-10-09,Future Stars,Base gold 82+ (comparison),3,2.484223119243229,445
+2026-10-09,Future Stars,Icons & Heroes,-3,0.07069639495681584,445
+2026-10-09,Future Stars,Icons & Heroes,-2,-0.9637761559606396,444
+2026-10-09,Future Stars,Icons & Heroes,-1,0.7896806172991628,445
+2026-10-09,Future Stars,Icons & Heroes,0,4.297217644225963,445
+2026-10-09,Future Stars,Icons & Heroes,1,5.635478750200628,445
+2026-10-09,Future Stars,Icons & Heroes,2,5.740740826088344,444
+2026-10-09,Future Stars,Icons & Heroes,3,5.890556403768233,443
+2026-10-09,Future Stars,Older promo cards,-3,0.11298013052645195,196
+2026-10-09,Future Stars,Older promo cards,-2,-0.21131155051827952,196
+2026-10-09,Future Stars,Older promo cards,-1,-0.09893841042060955,196
+2026-10-09,Future Stars,Older promo cards,0,0.040453624273269186,196
+2026-10-09,Future Stars,Older promo cards,1,-1.6350451009224514,196
+2026-10-09,Future Stars,Older promo cards,2,-1.1494166539259174,196
+2026-10-09,Future Stars,Older promo cards,3,-0.004971732754291828,196
+2026-10-16,Future Stars wk 2,Base gold 82+ (comparison),-3,1.4524901347431933,447
+2026-10-16,Future Stars wk 2,Base gold 82+ (comparison),-2,3.712652467564101,447
+2026-10-16,Future Stars wk 2,Base gold 82+ (comparison),-1,-11.207102959433673,447
+2026-10-16,Future Stars wk 2,Base gold 82+ (comparison),0,-9.813894776689173,447
+2026-10-16,Future Stars wk 2,Base gold 82+ (comparison),1,-8.521627634201504,447
+2026-10-16,Future Stars wk 2,Base gold 82+ (comparison),2,-11.11653921561941,447
+2026-10-16,Future Stars wk 2,Base gold 82+ (comparison),3,-11.52907519217231,447
+2026-10-16,Future Stars wk 2,Icons & Heroes,-3,0.10101496252622862,444
+2026-10-16,Future Stars wk 2,Icons & Heroes,-2,-0.9329787349600699,444
+2026-10-16,Future Stars wk 2,Icons & Heroes,-1,-0.5043576661794454,445
+2026-10-16,Future Stars wk 2,Icons & Heroes,0,4.163333826122603,445
+2026-10-16,Future Stars wk 2,Icons & Heroes,1,5.832906294196161,445
+2026-10-16,Future Stars wk 2,Icons & Heroes,2,5.90405813497724,445
+2026-10-16,Future Stars wk 2,Icons & Heroes,3,5.8473735049528965,444
+2026-10-16,Future Stars wk 2,Older promo cards,-3,-0.833403103902905,274
+2026-10-16,Future Stars wk 2,Older promo cards,-2,-2.5934825898437235,274
+2026-10-16,Future Stars wk 2,Older promo cards,-1,-3.520136667631043,274
+2026-10-16,Future Stars wk 2,Older promo cards,0,-0.9066775564863209,274
+2026-10-16,Future Stars wk 2,Older promo cards,1,2.220128977046095,274
+2026-10-16,Future Stars wk 2,Older promo cards,2,3.2147621228499386,273
+2026-10-16,Future Stars wk 2,Older promo cards,3,3.856628017050866,274
+2026-10-23,Ultimate Scream,Base gold 82+ (comparison),-3,5.47834188070856,448
+2026-10-23,Ultimate Scream,Base gold 82+ (comparison),-2,6.30615331530749,448
+2026-10-23,Ultimate Scream,Base gold 82+ (comparison),-1,-2.1417226014079347,448
+2026-10-23,Ultimate Scream,Base gold 82+ (comparison),0,7.964054448972619,448
+2026-10-23,Ultimate Scream,Base gold 82+ (comparison),1,11.325124719178417,448
+2026-10-23,Ultimate Scream,Base gold 82+ (comparison),2,12.875771036942195,448
+2026-10-23,Ultimate Scream,Base gold 82+ (comparison),3,10.252865723903096,448
+2026-10-23,Ultimate Scream,Icons & Heroes,-3,-0.5516225722271185,445
+2026-10-23,Ultimate Scream,Icons & Heroes,-2,0.8417821243753167,445
+2026-10-23,Ultimate Scream,Icons & Heroes,-1,0.8972140473685645,445
+2026-10-23,Ultimate Scream,Icons & Heroes,0,3.0756359766825474,445
+2026-10-23,Ultimate Scream,Icons & Heroes,1,5.133366375798148,445
+2026-10-23,Ultimate Scream,Icons & Heroes,2,5.607440535789429,445
+2026-10-23,Ultimate Scream,Icons & Heroes,3,5.329007939108006,445
+2026-10-23,Ultimate Scream,Older promo cards,-3,-0.166816475427552,361
+2026-10-23,Ultimate Scream,Older promo cards,-2,3.8278890524889206,360
+2026-10-23,Ultimate Scream,Older promo cards,-1,3.1856416059964023,361
+2026-10-23,Ultimate Scream,Older promo cards,0,2.963433572017049,359
+2026-10-23,Ultimate Scream,Older promo cards,1,4.572588777551777,360
+2026-10-23,Ultimate Scream,Older promo cards,2,5.987397754055154,361
+2026-10-23,Ultimate Scream,Older promo cards,3,6.173871587351631,361
+2026-10-30,Ultimate Scream wk 2,Base gold 82+ (comparison),-3,-1.2958257655171732,448
+2026-10-30,Ultimate Scream wk 2,Base gold 82+ (comparison),-2,6.42656016716355,448
+2026-10-30,Ultimate Scream wk 2,Base gold 82+ (comparison),-1,-0.04167629080382349,448
+2026-10-30,Ultimate Scream wk 2,Base gold 82+ (comparison),0,-0.9674017924065431,448
+2026-10-30,Ultimate Scream wk 2,Base gold 82+ (comparison),1,-2.4293227114669294,448
+2026-10-30,Ultimate Scream wk 2,Base gold 82+ (comparison),2,-6.874734125201861,448
+2026-10-30,Ultimate Scream wk 2,Base gold 82+ (comparison),3,-4.838203073802531,448
+2026-10-30,Ultimate Scream wk 2,Icons & Heroes,-3,0.30278738112585873,452
+2026-10-30,Ultimate Scream wk 2,Icons & Heroes,-2,2.1649606926902334,452
+2026-10-30,Ultimate Scream wk 2,Icons & Heroes,-1,3.3520775234480964,452
+2026-10-30,Ultimate Scream wk 2,Icons & Heroes,0,5.730154102701353,452
+2026-10-30,Ultimate Scream wk 2,Icons & Heroes,1,4.193927051336412,452
+2026-10-30,Ultimate Scream wk 2,Icons & Heroes,2,1.0818817009391297,452
+2026-10-30,Ultimate Scream wk 2,Icons & Heroes,3,-0.9555792025819557,452
+2026-10-30,Ultimate Scream wk 2,Older promo cards,-3,-0.011756675523886932,445
+2026-10-30,Ultimate Scream wk 2,Older promo cards,-2,2.8140307128233837,445
+2026-10-30,Ultimate Scream wk 2,Older promo cards,-1,3.9654640553698286,445
+2026-10-30,Ultimate Scream wk 2,Older promo cards,0,4.865581618929354,445
+2026-10-30,Ultimate Scream wk 2,Older promo cards,1,2.853189419163882,445
+2026-10-30,Ultimate Scream wk 2,Older promo cards,2,-0.47999067615823154,445
+2026-10-30,Ultimate Scream wk 2,Older promo cards,3,-2.3981744409591874,445
+2026-11-06,Road to the Knockouts,Base gold 82+ (comparison),-3,5.0504170690971035,448
+2026-11-06,Road to the Knockouts,Base gold 82+ (comparison),-2,7.607761441057592,448
+2026-11-06,Road to the Knockouts,Base gold 82+ (comparison),-1,-2.2136864227698996,448
+2026-11-06,Road to the Knockouts,Base gold 82+ (comparison),0,-8.30267274838909,448
+2026-11-06,Road to the Knockouts,Base gold 82+ (comparison),1,-8.792309546779093,448
+2026-11-06,Road to the Knockouts,Base gold 82+ (comparison),2,-11.069765926380066,448
+2026-11-06,Road to the Knockouts,Base gold 82+ (comparison),3,-10.52242505650888,448
+2026-11-06,Road to the Knockouts,Icons & Heroes,-3,-2.0967327750134603,458
+2026-11-06,Road to the Knockouts,Icons & Heroes,-2,-2.2686666133068205,458
+2026-11-06,Road to the Knockouts,Icons & Heroes,-1,-2.8826157519206403,458
+2026-11-06,Road to the Knockouts,Icons & Heroes,0,-3.193772582790301,458
+2026-11-06,Road to the Knockouts,Icons & Heroes,1,-6.70301580281577,458
+2026-11-06,Road to the Knockouts,Icons & Heroes,2,-13.225033043282576,458
+2026-11-06,Road to the Knockouts,Icons & Heroes,3,-17.191326497340846,458
+2026-11-06,Road to the Knockouts,Older promo cards,-3,-1.7265095825123034,519
+2026-11-06,Road to the Knockouts,Older promo cards,-2,-1.5847495758606922,519
+2026-11-06,Road to the Knockouts,Older promo cards,-1,-2.7359630744065435,519
+2026-11-06,Road to the Knockouts,Older promo cards,0,-4.468331248983011,519
+2026-11-06,Road to the Knockouts,Older promo cards,1,-6.306948591585283,519
+2026-11-06,Road to the Knockouts,Older promo cards,2,-9.120848989900512,519
+2026-11-06,Road to the Knockouts,Older promo cards,3,-9.48622931074578,519
+2026-11-13,Hall of FUT Unleashed,Base gold 82+ (comparison),-3,0.8865805384652554,449
+2026-11-13,Hall of FUT Unleashed,Base gold 82+ (comparison),-2,4.798834015545785,449
+2026-11-13,Hall of FUT Unleashed,Base gold 82+ (comparison),-1,-0.9921397785005711,449
+2026-11-13,Hall of FUT Unleashed,Base gold 82+ (comparison),0,-5.420491441035593,449
+2026-11-13,Hall of FUT Unleashed,Base gold 82+ (comparison),1,-8.401864146613908,449
+2026-11-13,Hall of FUT Unleashed,Base gold 82+ (comparison),2,-11.615545745076545,449
+2026-11-13,Hall of FUT Unleashed,Base gold 82+ (comparison),3,-12.489716351755915,449
+2026-11-13,Hall of FUT Unleashed,Icons & Heroes,-3,-3.5257650032284924,459
+2026-11-13,Hall of FUT Unleashed,Icons & Heroes,-2,-2.98367683152707,459
+2026-11-13,Hall of FUT Unleashed,Icons & Heroes,-1,-4.214155858458875,459
+2026-11-13,Hall of FUT Unleashed,Icons & Heroes,0,-4.578757032021437,459
+2026-11-13,Hall of FUT Unleashed,Icons & Heroes,1,-11.992819297052973,459
+2026-11-13,Hall of FUT Unleashed,Icons & Heroes,2,-21.011091691036942,459
+2026-11-13,Hall of FUT Unleashed,Icons & Heroes,3,-28.78497774765475,459
+2026-11-13,Hall of FUT Unleashed,Older promo cards,-3,-0.5392864423817542,643
+2026-11-13,Hall of FUT Unleashed,Older promo cards,-2,1.4828724663787896,643
+2026-11-13,Hall of FUT Unleashed,Older promo cards,-1,-1.3972471963552233,643
+2026-11-13,Hall of FUT Unleashed,Older promo cards,0,-6.094433169766355,643
+2026-11-13,Hall of FUT Unleashed,Older promo cards,1,-11.193118534105073,643
+2026-11-13,Hall of FUT Unleashed,Older promo cards,2,-14.450890804058691,643
+2026-11-13,Hall of FUT Unleashed,Older promo cards,3,-17.378126420081454,643
+2026-11-20,Thunderstruck,Base gold 82+ (comparison),-3,-0.7919210807905598,449
+2026-11-20,Thunderstruck,Base gold 82+ (comparison),-2,4.318168719451559,449
+2026-11-20,Thunderstruck,Base gold 82+ (comparison),-1,7.962005559258732,449
+2026-11-20,Thunderstruck,Base gold 82+ (comparison),0,7.442173601112945,449
+2026-11-20,Thunderstruck,Base gold 82+ (comparison),1,1.6054106546642017,449
+2026-11-20,Thunderstruck,Base gold 82+ (comparison),2,5.964951454070948,449
+2026-11-20,Thunderstruck,Base gold 82+ (comparison),3,10.086911771043706,449
+2026-11-20,Thunderstruck,Icons & Heroes,-3,-3.9983889500217673,459
+2026-11-20,Thunderstruck,Icons & Heroes,-2,-5.470531836680706,459
+2026-11-20,Thunderstruck,Icons & Heroes,-1,-7.143141723823978,459
+2026-11-20,Thunderstruck,Icons & Heroes,0,-7.046137701677719,459
+2026-11-20,Thunderstruck,Icons & Heroes,1,-15.584267267861785,459
+2026-11-20,Thunderstruck,Icons & Heroes,2,-14.247403023483296,459
+2026-11-20,Thunderstruck,Icons & Heroes,3,-13.99510160189753,459
+2026-11-20,Thunderstruck,Older promo cards,-3,-2.2691721522718353,729
+2026-11-20,Thunderstruck,Older promo cards,-2,-1.2154930609050043,729
+2026-11-20,Thunderstruck,Older promo cards,-1,-1.2605596285050642,729
+2026-11-20,Thunderstruck,Older promo cards,0,0.21415843214976402,729
+2026-11-20,Thunderstruck,Older promo cards,1,-17.369446552550453,729
+2026-11-20,Thunderstruck,Older promo cards,2,-12.990847931567076,729
+2026-11-20,Thunderstruck,Older promo cards,3,-9.349810089697923,729
+2026-11-27,Thunderstruck wk 2,Base gold 82+ (comparison),-3,-2.492347336526093,449
+2026-11-27,Thunderstruck wk 2,Base gold 82+ (comparison),-2,0.7866046843632051,449
+2026-11-27,Thunderstruck wk 2,Base gold 82+ (comparison),-1,4.721012963306667,449
+2026-11-27,Thunderstruck wk 2,Base gold 82+ (comparison),0,-2.4741494481994937,449
+2026-11-27,Thunderstruck wk 2,Base gold 82+ (comparison),1,-14.888610595085346,449
+2026-11-27,Thunderstruck wk 2,Base gold 82+ (comparison),2,-7.337179601516735,449
+2026-11-27,Thunderstruck wk 2,Base gold 82+ (comparison),3,-2.459379342621628,449
+2026-11-27,Thunderstruck wk 2,Icons & Heroes,-3,-6.479076716050453,469
+2026-11-27,Thunderstruck wk 2,Icons & Heroes,-2,-11.591324109927815,469
+2026-11-27,Thunderstruck wk 2,Icons & Heroes,-1,-14.358977109649718,469
+2026-11-27,Thunderstruck wk 2,Icons & Heroes,0,-19.082747785451613,469
+2026-11-27,Thunderstruck wk 2,Icons & Heroes,1,-39.96358218067199,469
+2026-11-27,Thunderstruck wk 2,Icons & Heroes,2,-44.73932547220223,469
+2026-11-27,Thunderstruck wk 2,Icons & Heroes,3,-43.178636483296444,469
+2026-11-27,Thunderstruck wk 2,Older promo cards,-3,-3.3531191838775576,805
+2026-11-27,Thunderstruck wk 2,Older promo cards,-2,-6.189237455650193,805
+2026-11-27,Thunderstruck wk 2,Older promo cards,-1,-14.366980232114575,805
+2026-11-27,Thunderstruck wk 2,Older promo cards,0,-18.60104943806045,805
+2026-11-27,Thunderstruck wk 2,Older promo cards,1,-27.754427874835745,805
+2026-11-27,Thunderstruck wk 2,Older promo cards,2,-28.341629364772608,805
+2026-11-27,Thunderstruck wk 2,Older promo cards,3,-25.204868127892585,805
+2026-12-04,PL Barclaysmen,Base gold 82+ (comparison),-3,-0.6232218804519064,449
+2026-12-04,PL Barclaysmen,Base gold 82+ (comparison),-2,4.170051913877432,449
+2026-12-04,PL Barclaysmen,Base gold 82+ (comparison),-1,-6.008906636089608,449
+2026-12-04,PL Barclaysmen,Base gold 82+ (comparison),0,-14.44112823414941,449
+2026-12-04,PL Barclaysmen,Base gold 82+ (comparison),1,-25.619692760051375,449
+2026-12-04,PL Barclaysmen,Base gold 82+ (comparison),2,-22.879662751046435,449
+2026-12-04,PL Barclaysmen,Base gold 82+ (comparison),3,-20.6690000038636,449
+2026-12-04,PL Barclaysmen,Icons & Heroes,-3,-4.2098156856070466,530
+2026-12-04,PL Barclaysmen,Icons & Heroes,-2,-1.6565087546930815,530
+2026-12-04,PL Barclaysmen,Icons & Heroes,-1,-2.1941151299703807,530
+2026-12-04,PL Barclaysmen,Icons & Heroes,0,-3.464366289542954,530
+2026-12-04,PL Barclaysmen,Icons & Heroes,1,-9.454148558153479,530
+2026-12-04,PL Barclaysmen,Icons & Heroes,2,-8.147955184517087,530
+2026-12-04,PL Barclaysmen,Icons & Heroes,3,-7.353030221369115,530
+2026-12-04,PL Barclaysmen,Older promo cards,-3,-0.4868684061655226,939
+2026-12-04,PL Barclaysmen,Older promo cards,-2,2.9013418430761373,939
+2026-12-04,PL Barclaysmen,Older promo cards,-1,-1.0827943547469376,939
+2026-12-04,PL Barclaysmen,Older promo cards,0,-3.8159818050806518,939
+2026-12-04,PL Barclaysmen,Older promo cards,1,-3.036239125381422,939
+2026-12-04,PL Barclaysmen,Older promo cards,2,1.5990716106820664,939
+2026-12-04,PL Barclaysmen,Older promo cards,3,5.171062582839862,939
