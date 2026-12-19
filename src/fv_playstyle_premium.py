@@ -129,19 +129,19 @@ def chart(res):
     fig.savefig(FIGURES / "fv_playstyle_premium.png", dpi=150)
 
 
-def main():
-    rng = np.random.default_rng(SEED)
-    d = load_snapshot()
-    d = d[d["rating"] >= MIN_RATING].reset_index(drop=True)
+def estimate(snap, rng, verbose=False):
+    """Premium table for one snapshot (all traded cards that day; filtered to 82+ here)."""
+    d = snap[snap["rating"] >= MIN_RATING].reset_index(drop=True)
     X, ps_cols = design_matrix(d)
     y = d["log_price"].to_numpy()
     Xv = X.to_numpy()
-    print(f"Snapshot {SNAPSHOT_DATE}: {len(d):,} cards rated {MIN_RATING}+, {X.shape[1]} columns "
-          f"({len(ps_cols)} PlayStyle-tier columns), matrix rank {np.linalg.matrix_rank(Xv)}")
 
     beta = ols(Xv, y)
     resid = y - Xv @ beta
-    print(f"In-sample R² of the regression: {1 - resid.var() / y.var():.3f}")
+    if verbose:
+        print(f"{len(d):,} cards rated {MIN_RATING}+, {X.shape[1]} columns "
+              f"({len(ps_cols)} PlayStyle-tier columns), matrix rank {np.linalg.matrix_rank(Xv)}")
+        print(f"In-sample R² of the regression: {1 - resid.var() / y.var():.3f}")
 
     idx = [X.columns.get_loc(c) for c in ps_cols]
     boots = np.empty((N_BOOT, len(idx)))
@@ -162,7 +162,13 @@ def main():
     res = pd.DataFrame(rows)
     res = res[res["n_cards"] >= MIN_REPORTED].copy()
     res["p_holm"] = holm(res["p_boot"])
-    res = res.sort_values(["tier", "premium_pct"], ascending=[True, False]).reset_index(drop=True)
+    return res.sort_values(["tier", "premium_pct"], ascending=[True, False]).reset_index(drop=True)
+
+
+def main():
+    rng = np.random.default_rng(SEED)
+    print(f"Snapshot {SNAPSHOT_DATE}:")
+    res = estimate(load_snapshot(), rng, verbose=True)
     res.to_csv(RESULTS / "fv_playstyle_premium.csv", index=False)
     chart(res)
 
