@@ -59,7 +59,9 @@ def evaluate_date(all_days, date):
     return pd.DataFrame(rows)
 
 
-def run(dates, out_name, title):
+def run(dates, out_name, title, chart="bar"):
+    """Score all models on each date, print tables, save a CSV and a chart.
+    chart="bar" suits a few dates; chart="line" suits many (one line per model)."""
     all_days = pd.read_parquet(FEATURES)   # read once, slice per date
     results = []
     for d in dates:
@@ -92,10 +94,15 @@ def run(dates, out_name, title):
     for ax, metric, label in zip(axes, ["R2", "median_abs_pct_err"], ["R² (higher is better)", "Median % price error (lower is better)"]):
         wide = results.pivot(index="date", columns="model", values=metric)[show]
         x = np.arange(len(wide))
-        width = 0.2
-        for i, m in enumerate(show):
-            ax.bar(x + (i - 1.5) * width, wide[m], width, label=m)
-        ax.set_xticks(x, wide.index, rotation=30 if len(wide) > 6 else 0)
+        if chart == "line":
+            for m in show:
+                ax.plot(x, wide[m], marker="o", label=m)
+        else:
+            width = 0.2
+            for i, m in enumerate(show):
+                ax.bar(x + (i - 1.5) * width, wide[m], width, label=m)
+        ax.set_xticks(x, [d[5:] for d in wide.index] if len(wide) > 6 else wide.index,
+                      rotation=45 if len(wide) > 6 else 0)
         ax.set_title(label)
         if metric == "R2":
             ax.set_ylim(0.8, 1.0)
