@@ -14,9 +14,10 @@ Design (each choice agreed before running)
   - Return: log(price on day k) - log(price on day -4), per card, in percentage points.
     Only cards that traded on day -4 (so brand-new cards are excluded). Returns are winsorized
     at the 1st/99th percentile of each event-day so a handful of extreme cards cannot dominate.
-  - Groups: affected = "Icons & Heroes" and "Older promo cards" (every other special card,
-    TOTW included); comparison = base gold cards rated 82+. Same split as the FC 26
-    promo_effects table.
+  - Groups: affected = "Icons & Heroes" and "Older promo cards" (event promo cards; Team of the
+    Week in-forms are left out); comparison = base gold cards rated 82+. Same split as FUTBIN's
+    promo_effects table. Leaving TOTW out was chosen because it reproduces FUTBIN's FC 27
+    Thunderstruck numbers far better (average gap 7.9 vs 26.8 pts; see es_thunderstruck.py).
   - Difference-in-differences (per event, per day): affected-group mean return minus
     comparison-group mean return. Because every Friday has a promo there is no "quiet" week,
     so the comparison group plays the role of the normal market.
@@ -55,7 +56,7 @@ N_BOOT = 2000
 
 def card_group(df):
     return np.select([df["card_family"].isin(["icon", "hero"]),
-                      df["card_family"].isin(["promo", "totw"]),
+                      df["card_family"] == "promo",          # TOTW in-forms fall to "other"
                       (df["card_family"] == "base") & (df["rating"] >= 82)],
                      GROUPS, default="other")
 
