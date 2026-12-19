@@ -1,11 +1,121 @@
-,sig_lgbm,sig_reversal
-1,0.5679394723659931,0.03662031850874797
-2,-0.951824045040338,-8.030026876904374
-3,-0.4372309943216903,-4.219373061171216
-4,-1.028270742234112,2.6170818558226085
-5,0.029790930069983824,3.04610567996606
-6,0.9572586712589216,3.3471490683491374
-7,1.2328893298287682,3.2354818165532406
-8,1.9980057617355929,3.265812047596655
-9,0.4708338856007939,3.73688463606344
-10,-2.838780211289965,-7.033595363896611
+cards,signal,decile,mean_excess_ret_pct
+All cards,sig_lgbm,1,0.5679394723659931
+All cards,sig_lgbm,2,-0.951824045040338
+All cards,sig_lgbm,3,-0.4372309943216903
+All cards,sig_lgbm,4,-1.028270742234112
+All cards,sig_lgbm,5,0.029790930069983824
+All cards,sig_lgbm,6,0.9572586712589216
+All cards,sig_lgbm,7,1.2328893298287682
+All cards,sig_lgbm,8,1.9980057617355929
+All cards,sig_lgbm,9,0.4708338856007939
+All cards,sig_lgbm,10,-2.838780211289965
+All cards,sig_baseline,1,-3.562882993330855
+All cards,sig_baseline,2,0.6320551348547065
+All cards,sig_baseline,3,-0.07863414675040363
+All cards,sig_baseline,4,1.4674916593392282
+All cards,sig_baseline,5,2.4808357943598685
+All cards,sig_baseline,6,2.8537985896051494
+All cards,sig_baseline,7,2.7353662580267786
+All cards,sig_baseline,8,2.277090522929869
+All cards,sig_baseline,9,-3.5160154563406922
+All cards,sig_baseline,10,-5.287280683288534
+All cards,sig_reversal,1,0.03662031850874797
+All cards,sig_reversal,2,-8.030026876904374
+All cards,sig_reversal,3,-4.219373061171216
+All cards,sig_reversal,4,2.6170818558226085
+All cards,sig_reversal,5,3.04610567996606
+All cards,sig_reversal,6,3.3471490683491374
+All cards,sig_reversal,7,3.2354818165532406
+All cards,sig_reversal,8,3.265812047596655
+All cards,sig_reversal,9,3.73688463606344
+All cards,sig_reversal,10,-7.033595363896611
+"1,000+ coins",sig_lgbm,1,5.499736338896348
+"1,000+ coins",sig_lgbm,2,2.640192424310305
+"1,000+ coins",sig_lgbm,3,1.0936152803796502
+"1,000+ coins",sig_lgbm,4,-1.1206619660967718
+"1,000+ coins",sig_lgbm,5,0.30248438904057423
+"1,000+ coins",sig_lgbm,6,2.4968270210239383
+"1,000+ coins",sig_lgbm,7,-9.656263650891523
+"1,000+ coins",sig_lgbm,8,-4.449439783093935
+"1,000+ coins",sig_lgbm,9,3.191247749436855
+"1,000+ coins",sig_lgbm,10,-0.052166720262965045
+"1,000+ coins",sig_baseline,1,5.655103296341846
+"1,000+ coins",sig_baseline,2,2.106175254724116
+"1,000+ coins",sig_baseline,3,1.197342753229877
+"1,000+ coins",sig_baseline,4,-2.409694654730977
+"1,000+ coins",sig_baseline,5,3.7518172131468965
+"1,000+ coins",sig_baseline,6,-2.418266656404331
+"1,000+ coins",sig_baseline,7,-6.36009958389965
+"1,000+ coins",sig_baseline,8,-5.576584718940916
+"1,000+ coins",sig_baseline,9,7.006094011028116
+"1,000+ coins",sig_baseline,10,-2.9961788045890767
+"1,000+ coins",sig_reversal,1,2.6962022316231913
+"1,000+ coins",sig_reversal,2,2.804283568069763
+"1,000+ coins",sig_reversal,3,-6.721146290129683
+"1,000+ coins",sig_reversal,4,-2.5388327113469
+"1,000+ coins",sig_reversal,5,3.9597296810419578
+"1,000+ coins",sig_reversal,6,5.8836083255162945
+"1,000+ coins",sig_reversal,7,2.8618585286095524
+"1,000+ coins",sig_reversal,8,2.841855046607021
+"1,000+ coins",sig_reversal,9,-13.655251870279015
+"1,000+ coins",sig_reversal,10,1.8693249338093378
+Rated 82+,sig_lgbm,1,7.591319963091475
+Rated 82+,sig_lgbm,2,5.140695298104637
+Rated 82+,sig_lgbm,3,5.117404500230706
+Rated 82+,sig_lgbm,4,2.4568084878836602
+Rated 82+,sig_lgbm,5,1.4095414833472115
+Rated 82+,sig_lgbm,6,3.967457794133901
+Rated 82+,sig_lgbm,7,-1.550685204073753
+Rated 82+,sig_lgbm,8,-6.175873816088089
+Rated 82+,sig_lgbm,9,-11.186391907040424
+Rated 82+,sig_lgbm,10,-6.745786119378637
+Rated 82+,sig_baseline,1,8.844379563032222
+Rated 82+,sig_baseline,2,2.329380325250971
+Rated 82+,sig_baseline,3,4.2887486536078265
+Rated 82+,sig_baseline,4,2.215197224868533
+Rated 82+,sig_baseline,5,0.5908361246312974
+Rated 82+,sig_baseline,6,5.3935321423106934
+Rated 82+,sig_baseline,7,-0.3130343138735235
+Rated 82+,sig_baseline,8,-9.520723727988816
+Rated 82+,sig_baseline,9,-3.975639684714418
+Rated 82+,sig_baseline,10,-9.819382898838931
+Rated 82+,sig_reversal,1,1.4776662616059255
+Rated 82+,sig_reversal,2,4.518844767940546
+Rated 82+,sig_reversal,3,-2.797873821384994
+Rated 82+,sig_reversal,4,-3.673601030566156
+Rated 82+,sig_reversal,5,-0.5600181884908514
+Rated 82+,sig_reversal,6,3.9453722952341757
+Rated 82+,sig_reversal,7,5.5945494687150505
+Rated 82+,sig_reversal,8,6.47806549095624
+Rated 82+,sig_reversal,9,-9.762684364085873
+Rated 82+,sig_reversal,10,-5.195966729953494
+Bronze & silver (<75),sig_lgbm,1,0.6009476163218018
+Bronze & silver (<75),sig_lgbm,2,-1.1581704131757682
+Bronze & silver (<75),sig_lgbm,3,-1.5267055609284346
+Bronze & silver (<75),sig_lgbm,4,-1.7837976269557152
+Bronze & silver (<75),sig_lgbm,5,-0.8588333101548026
+Bronze & silver (<75),sig_lgbm,6,0.3826108716896793
+Bronze & silver (<75),sig_lgbm,7,0.6782346774025538
+Bronze & silver (<75),sig_lgbm,8,1.4184185891990433
+Bronze & silver (<75),sig_lgbm,9,1.1864242796383409
+Bronze & silver (<75),sig_lgbm,10,1.0603799066885258
+Bronze & silver (<75),sig_baseline,1,-4.634973948427612
+Bronze & silver (<75),sig_baseline,2,1.1822295196314483
+Bronze & silver (<75),sig_baseline,3,-0.9153810311521968
+Bronze & silver (<75),sig_baseline,4,1.134042704060805
+Bronze & silver (<75),sig_baseline,5,2.520261212783966
+Bronze & silver (<75),sig_baseline,6,3.1825794176809974
+Bronze & silver (<75),sig_baseline,7,2.3354732394185005
+Bronze & silver (<75),sig_baseline,8,2.9699699449615204
+Bronze & silver (<75),sig_baseline,9,-4.719817578945962
+Bronze & silver (<75),sig_baseline,10,-3.050596736589552
+Bronze & silver (<75),sig_reversal,1,-1.5332417885447187
+Bronze & silver (<75),sig_reversal,2,-9.522001442768152
+Bronze & silver (<75),sig_reversal,3,-3.0736006010456745
+Bronze & silver (<75),sig_reversal,4,2.368222756176601
+Bronze & silver (<75),sig_reversal,5,2.91442664887484
+Bronze & silver (<75),sig_reversal,6,3.0278337496989405
+Bronze & silver (<75),sig_reversal,7,3.177900263796809
+Bronze & silver (<75),sig_reversal,8,3.1740222579007242
+Bronze & silver (<75),sig_reversal,9,3.9682571360552603
+Bronze & silver (<75),sig_reversal,10,-4.500566331624581

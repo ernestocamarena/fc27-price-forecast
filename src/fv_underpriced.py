@@ -15,7 +15,12 @@ Method
       LightGBM residual, baseline residual (mean by rating x family), and plain short-term
       reversal (today's log price - own 7-day moving average). If LightGBM does no better than
       reversal, the "fair value" signal is mostly "cheap today, bounces back".
-  - Run on all cards and on cards worth 1,000+ coins (cheap cards sit near EA's price floor).
+  - Run on four card groups:
+      all cards; cards worth 1,000+ coins (cheap cards sit near EA's price floor);
+      cards rated 82+ (the cards people actually play with); and, as a contrast,
+      bronze and silver cards (rated under 75), which may only add noise.
+  - Market adjustment is done within each group (minus that group's own average 7-day return),
+    because high-rated cards move differently from the market as a whole.
 """
 import matplotlib
 
@@ -33,10 +38,9 @@ TOP_SHARE = 0.10
 
 def load():
     oof = pd.read_parquet(ROOT / "data" / "processed" / "fv_oof_lightgbm.parquet")
-    feats = pd.read_parquet(FEATURES, columns=["card_id", "price_date", "ma7_log_price", "avg_price"])
+    feats = pd.read_parquet(FEATURES, columns=["card_id", "price_date", "ma7_log_price", "avg_price", "rating"])
     df = oof.merge(feats, on=["card_id", "price_date"], how="left")
     df = df[df["target_ret_7d"].notna()].copy()
-    df["excess_ret_7d"] = df["target_ret_7d"] - df["target_ret_7d"].mean()
     df["sig_lgbm"] = df["log_price"] - df["pred_lgbm"]
     df["sig_baseline"] = df["log_price"] - df["pred_baseline"]
     df["sig_reversal"] = df["log_price"] - df["ma7_log_price"]
@@ -52,7 +56,22 @@ def bootstrap_diff(flag, outcome, rng):
     return point, lo, hi
 
 
+SIGNALS = {"sig_lgbm": "Below LightGBM fair value",
+           "sig_baseline": "Below baseline (rating x family)",
+           "sig_reversal": "Below own 7-day average (reversal)"}
+
+
+def groups(df):
+    """The card groups to test. Each is market-adjusted against its own average."""
+    return {"All cards": df,
+            "1,000+ coins": df[df["avg_price"] >= 1000],
+            "Rated 82+": df[df["rating"] >= 82],
+            "Bronze & silver (<75)": df[df["rating"] < 75]}
+
+
 def evaluate(df, label, rng):
+    df = df.copy()
+    df["excess_ret_7d"] = df["target_ret_7d"] - df["target_ret_7d"].mean()
     rows = []
     for sig in ["sig_lgbm", "sig_baseline", "sig_reversal"]:
         cutoff = df[sig].quantile(TOP_SHARE)
@@ -74,7 +93,9 @@ def main():
     df = load()
     print(f"Snapshot {SNAPSHOT_DATE}: {len(df):,} cards with a 7-day forward price")
 
-    rows = evaluate(df, "all", rng) + evaluate(df[df["avg_price"] >= 1000], "1,000+ coins", rng)
+    rows = []
+    for label, sub in groups(df).items():
+        rows += evaluate(sub, label, rng)
     res = pd.DataFrame(rows)
     res.to_csv(RESULTS / "fv_underpriced_results.csv", index=False)
     show = ["cards", "signal", "n_flagged", "flagged_mean_excess_ret_pct", "others_mean_excess_ret_pct",
@@ -82,29 +103,36 @@ def main():
     print("\nMost-underpriced 10% vs the rest: 7-day market-adjusted log return (percent)")
     print(res[show].round(3).to_string(index=False))
 
-    # Decile chart for the LightGBM signal vs the reversal signal
-    deciles = {}
-    for sig in ["sig_lgbm", "sig_reversal"]:
-        # Rank first: many cheap cards have a reversal signal of exactly 0 (price didn't move),
-        # which makes plain quantile edges collide; ranking breaks the ties.
-        d = pd.qcut(df[sig].rank(method="first"), 10, labels=range(1, 11))
-        deciles[sig] = 100 * df.groupby(d, observed=True)["excess_ret_7d"].mean()
-    dec = pd.DataFrame(deciles)
-    dec.to_csv(RESULTS / "fv_underpriced_deciles.csv")
-
-    fig, ax = plt.subplots(figsize=(8, 4.5))
+    # Decile chart: one panel per card group, three signals side by side
+    dec_rows = []
+    fig, axes = plt.subplots(2, 2, figsize=(13, 8.5), sharex=True)
     x = np.arange(1, 11)
-    ax.bar(x - 0.2, dec["sig_lgbm"], width=0.4, label="Below LightGBM fair value")
-    ax.bar(x + 0.2, dec["sig_reversal"], width=0.4, label="Below own 7-day average (reversal)")
-    ax.axhline(0, color="black", lw=0.8)
-    ax.set(xticks=x, xlabel="Decile of signal (1 = most underpriced, 10 = most overpriced)",
-           ylabel="Mean 7-day excess return (%)",
-           title=f"Do underpriced cards rise? Snapshot {SNAPSHOT_DATE}, {len(df):,} cards")
-    ax.legend()
-    fig.tight_layout()
+    for ax, (label, sub) in zip(axes.flat, groups(df).items()):
+        sub = sub.copy()
+        sub["excess_ret_7d"] = sub["target_ret_7d"] - sub["target_ret_7d"].mean()
+        for i, (sig, name) in enumerate(SIGNALS.items()):
+            # Rank first: many cheap cards have a reversal signal of exactly 0 (price didn't move),
+            # which makes plain quantile edges collide; ranking breaks the ties.
+            d = pd.qcut(sub[sig].rank(method="first"), 10, labels=range(1, 11))
+            means = 100 * sub.groupby(d, observed=True)["excess_ret_7d"].mean()
+            dec_rows += [{"cards": label, "signal": sig, "decile": k, "mean_excess_ret_pct": v}
+                         for k, v in means.items()]
+            ax.bar(x + (i - 1) * 0.27, means.to_numpy(), width=0.27, label=name)
+        ax.axhline(0, color="black", lw=0.8)
+        ax.set(xticks=x, title=f"{label} ({len(sub):,} cards)", ylabel="Mean 7-day excess return (%)")
+    for ax in axes[1]:
+        ax.set_xlabel("Decile of signal (1 = most underpriced, 10 = most overpriced)")
+    handles, names = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, names, loc="lower center", ncol=3, frameon=False)
+    fig.suptitle(f"Do underpriced cards rise over the next 7 days? Snapshot {SNAPSHOT_DATE}")
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
     fig.savefig(FIGURES / "fv_underpriced_deciles.png", dpi=150)
-    print("\nMean 7-day excess return by decile (%):")
-    print(dec.round(2).to_string())
+
+    dec = pd.DataFrame(dec_rows)
+    dec.to_csv(RESULTS / "fv_underpriced_deciles.csv", index=False)
+    print("\nMean 7-day excess return of decile 1 (most underpriced) by group and signal (%):")
+    print(dec[dec.decile == 1].pivot(index="cards", columns="signal", values="mean_excess_ret_pct")
+          .round(2).to_string())
     print(f"\nSaved chart to {FIGURES / 'fv_underpriced_deciles.png'}")
 
 
